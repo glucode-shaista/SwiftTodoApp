@@ -1,0 +1,363 @@
+//
+//  CategoryWidgetDashboard.swift
+//  ToDoWeather
+//
+//  Created by Shaista Naran Kara on 2025/08/25.
+//
+
+import SwiftUI
+
+struct CategoryWidgetDashboard: View {
+    let tasks: [TaskItem]
+    let onCategoryTap: (TaskCategory?) -> Void
+    
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                // Quick Stats at the top
+                QuickStatsView(tasks: tasks)
+                
+                // Header with Add Button
+                HStack {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Category Overview")
+                            .font(.title2)
+                            .fontWeight(.bold)
+                            .foregroundColor(.primary)
+                        
+                        Text("Organize your tasks by category")
+                            .font(.subheadline)
+                            .foregroundColor(.secondary)
+                    }
+                    
+                    Spacer()
+                    
+                    HStack(spacing: 12) {
+                        Text("\(tasks.filter { !$0.isCompleted }.count) pending")
+                            .font(.caption)
+                            .fontWeight(.medium)
+                            .foregroundColor(.white)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 6)
+                            .background(
+                                Capsule()
+                                    .fill(.blue)
+                            )
+                        
+                        NavigationLink(destination: AddTaskView()) {
+                            Image(systemName: "plus")
+                                .font(.system(size: 16, weight: .semibold))
+                                .foregroundColor(.white)
+                                .frame(width: 32, height: 32)
+                                .background(
+                                    Circle()
+                                        .fill(.blue)
+                                )
+                        }
+                        .accessibilityLabel("Add new task")
+                        .accessibilityHint("Tap to create a new task")
+                    }
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel("Category overview with \(tasks.filter { !$0.isCompleted }.count) pending tasks")
+                
+                // All Tasks Widget (Full Width)
+                AllTasksWidgetCard(
+                    tasks: tasks,
+                    onTap: { onCategoryTap(nil) } // This will show all tasks (no category filter)
+                )
+                
+                // Category Grid
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 2), spacing: 12) {
+                    ForEach(TaskCategory.allCases, id: \.self) { category in
+                        CategoryWidgetCard(
+                            category: category,
+                            tasks: tasksForCategory(category),
+                            onTap: { onCategoryTap(category) }
+                        )
+                    }
+                }
+            }
+            .padding()
+            .padding(.bottom, 100) // Extra padding to avoid tab bar overlap
+        }
+        .background(Color(.systemGray6).opacity(0.5))
+        .cornerRadius(16)
+    }
+    
+    private func tasksForCategory(_ category: TaskCategory) -> [TaskItem] {
+        return tasks.filter { $0.category == category }
+    }
+}
+
+struct AllTasksWidgetCard: View {
+    let tasks: [TaskItem]
+    let onTap: () -> Void
+    
+    private var pendingTasks: [TaskItem] {
+        tasks.filter { !$0.isCompleted }
+    }
+    
+    private var completedTasks: [TaskItem] {
+        tasks.filter { $0.isCompleted }
+    }
+    
+    private var overdueTasks: [TaskItem] {
+        pendingTasks.filter { task in
+            guard let dueDate = task.dueDate else { return false }
+            return dueDate < Date()
+        }
+    }
+    
+    var body: some View {
+        Button(action: onTap) {
+            HStack(spacing: 16) {
+                // Icon and Title
+                HStack(spacing: 12) {
+                    Image(systemName: "list.bullet.rectangle")
+                        .font(.title)
+                        .foregroundColor(.blue)
+                        .frame(width: 40, height: 40)
+                        .background(Color.blue.opacity(0.1))
+                        .cornerRadius(10)
+                    
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("All Tasks")
+                            .font(.headline)
+                            .fontWeight(.semibold)
+                            .foregroundColor(.primary)
+                        
+                        Text("View all your tasks")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                    }
+                }
+                
+                Spacer()
+                
+                // Task Count
+                VStack(alignment: .trailing, spacing: 2) {
+                    Text("\(pendingTasks.count)")
+                        .font(.title2)
+                        .fontWeight(.bold)
+                        .foregroundColor(.primary)
+                    Text("pending tasks")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                }
+            }
+            .padding(16)
+            .background(Color(.systemBackground))
+            .cornerRadius(16)
+            .overlay(
+                RoundedRectangle(cornerRadius: 16)
+                    .stroke(Color(red: 0.6, green: 0.4, blue: 0.8), lineWidth: 3)
+            )
+            .shadow(color: .black.opacity(0.1), radius: 3, x: 0, y: 2)
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("All tasks: \(pendingTasks.count) pending tasks")
+        .accessibilityHint("Tap to view all tasks")
+    }
+}
+
+struct CategoryWidgetCard: View {
+    let category: TaskCategory
+    let tasks: [TaskItem]
+    let onTap: () -> Void
+    
+    private var pendingTasks: [TaskItem] {
+        tasks.filter { !$0.isCompleted }
+    }
+    
+    private var completedTasks: [TaskItem] {
+        tasks.filter { $0.isCompleted }
+    }
+    
+    private var overdueTasks: [TaskItem] {
+        pendingTasks.filter { task in
+            guard let dueDate = task.dueDate else { return false }
+            return dueDate < Date()
+        }
+    }
+    
+    var body: some View {
+        Button(action: onTap) {
+            VStack(alignment: .leading, spacing: 8) {
+                // Category Header
+                HStack {
+                    Image(systemName: category.icon)
+                        .font(.title2)
+                        .foregroundColor(Color(category.color))
+                    
+                    Spacer()
+                }
+                
+                // Category Name
+                Text(category.rawValue)
+                    .font(.subheadline)
+                    .fontWeight(.medium)
+                    .foregroundColor(.primary)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+                
+                // Task Counts
+                VStack(spacing: 4) {
+                    HStack {
+                        Text("\(pendingTasks.count)")
+                            .font(.title2)
+                            .fontWeight(.bold)
+                            .foregroundColor(.primary)
+                        Text("pending")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                    }
+                    
+                    if !completedTasks.isEmpty {
+                        HStack {
+                            Text("\(completedTasks.count)")
+                                .font(.subheadline)
+                                .fontWeight(.medium)
+                                .foregroundColor(.secondary)
+                            Text("completed")
+                                .font(.caption)
+                                .foregroundColor(.secondary)
+                        }
+                    }
+                    
+                    if !overdueTasks.isEmpty {
+                        HStack {
+                            Image(systemName: "exclamationmark.triangle.fill")
+                                .font(.caption)
+                                .foregroundColor(.red)
+                            Text("\(overdueTasks.count) overdue")
+                                .font(.caption)
+                                .foregroundColor(.red)
+                                .fontWeight(.medium)
+                        }
+                    }
+                }
+                .frame(maxWidth: .infinity)
+                
+                Spacer()
+            }
+            .padding(12)
+            .frame(height: 120)
+            .background(Color(.systemBackground))
+            .cornerRadius(12)
+            .overlay(
+                RoundedRectangle(cornerRadius: 12)
+                    .stroke(Color(red: 0.6, green: 0.4, blue: 0.8), lineWidth: 3)
+            )
+            .shadow(color: .black.opacity(0.1), radius: 2, x: 0, y: 1)
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(category.rawValue) category: \(pendingTasks.count) pending, \(completedTasks.count) completed")
+        .accessibilityHint("Tap to filter tasks by \(category.rawValue) category")
+    }
+}
+
+struct QuickStatsView: View {
+    let tasks: [TaskItem]
+    
+    private var pendingTasks: [TaskItem] {
+        tasks.filter { !$0.isCompleted }
+    }
+    
+    private var overdueTasks: [TaskItem] {
+        pendingTasks.filter { task in
+            guard let dueDate = task.dueDate else { return false }
+            return dueDate < Date()
+        }
+    }
+    
+    private var todayTasks: [TaskItem] {
+        pendingTasks.filter { task in
+            guard let dueDate = task.dueDate else { return false }
+            return Calendar.current.isDateInToday(dueDate)
+        }
+    }
+    
+    var body: some View {
+        HStack(spacing: 16) {
+            StatItem(
+                icon: "clock",
+                title: "Today",
+                value: "\(todayTasks.count)",
+                color: .orange
+            )
+            
+            StatItem(
+                icon: "exclamationmark.triangle",
+                title: "Overdue",
+                value: "\(overdueTasks.count)",
+                color: .red
+            )
+            
+            StatItem(
+                icon: "calendar",
+                title: "This Week",
+                value: "\(tasksThisWeek.count)",
+                color: .blue
+            )
+            
+            StatItem(
+                icon: "checkmark.circle",
+                title: "Completed",
+                value: "\(tasks.filter { $0.isCompleted }.count)",
+                color: .green
+            )
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("Quick stats: \(todayTasks.count) due today, \(overdueTasks.count) overdue, \(tasksThisWeek.count) this week, \(tasks.filter { $0.isCompleted }.count) completed")
+    }
+    
+    private var tasksThisWeek: [TaskItem] {
+        let calendar = Calendar.current
+        let now = Date()
+        let startOfWeek = calendar.dateInterval(of: .weekOfYear, for: now)?.start ?? now
+        let endOfWeek = calendar.dateInterval(of: .weekOfYear, for: now)?.end ?? now
+        
+        return pendingTasks.filter { task in
+            guard let dueDate = task.dueDate else { return false }
+            return dueDate >= startOfWeek && dueDate <= endOfWeek
+        }
+    }
+}
+
+struct StatItem: View {
+    let icon: String
+    let title: String
+    let value: String
+    let color: Color
+    
+    var body: some View {
+        VStack(spacing: 4) {
+            Image(systemName: icon)
+                .font(.title3)
+                .foregroundColor(color)
+            
+            Text(value)
+                .font(.headline)
+                .fontWeight(.bold)
+                .foregroundColor(.primary)
+            
+            Text(title)
+                .font(.caption)
+                .foregroundColor(.secondary)
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(title): \(value)")
+    }
+}
+
+#Preview {
+    CategoryWidgetDashboard(
+        tasks: [],
+        onCategoryTap: { _ in }
+    )
+    .padding()
+}
