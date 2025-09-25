@@ -29,7 +29,7 @@
 
 
 //Navigates to edit screen
-import SwiftUI
+// import SwiftUI
 //
 //struct TaskRow: View {
 //    let task: TaskItem
@@ -72,6 +72,8 @@ import SwiftUI
 //}
 
 //no pencil icon
+import SwiftUI
+
 struct TaskRow: View {
     let task: TaskItem
     let onToggle: () -> Void
@@ -81,18 +83,12 @@ struct TaskRow: View {
         HStack(spacing: 16) {
             toggleButton
             
-            
             NavigationLink(destination: EditTaskView(task: task)) {
                 taskContent
             }
             .disabled(isDeleting)
             .accessibilityLabel(isDeleting ? "Task is being deleted" : "Edit task: \(task.title)")
             .accessibilityHint(isDeleting ? "Task is being deleted" : "Tap to edit this task")
-
-            // taskContent
-            //     .disabled(isDeleting)
-            //     .accessibilityLabel(isDeleting ? "Task is being deleted" : "Edit task: \(task.title)")
-            //     .accessibilityHint(isDeleting ? "Task is being deleted" : "Tap to edit this task")
         }
         .padding(20)
         .background(
@@ -121,7 +117,17 @@ struct TaskRow: View {
         .animation(.easeInOut(duration: 0.3), value: task.isCompleted)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(isDeleting ? "Deleting task: \(task.title)" : "\(task.isCompleted ? "Completed" : "Pending") task: \(task.title)\(task.details?.isEmpty == false ? ", \(task.details!)" : "")")
+        .contextMenu {
+            Button(action: {
+                onToggle()
+            }) {
+                Label(task.isCompleted ? "Mark Incomplete" : "Mark Complete", 
+                      systemImage: task.isCompleted ? "circle" : "checkmark.circle")
+            }
+        }
     }
+    
+    
     
     // MARK: - Toggle Button
     

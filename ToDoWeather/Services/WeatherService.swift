@@ -287,10 +287,12 @@ import OSLog
 class WeatherService {
     private let configuration = AppConfiguration.shared
     
-    init() {}
+    init() {
+        // App configuration is handled by the AppConfiguration class
+    }
     
     func fetchWeather(for coordinate: CLLocationCoordinate2D) async throws -> WeatherResponse {
-        // Use dev-friendly APIKeyManager
+        // Use dev-friendly and secure APIKeyManager
         let apiKey = APIKeyManager.shared.getCurrentAPIKey()
         guard !apiKey.isEmpty else {
             Logger.error("Weather API key is empty", category: .network)
@@ -303,7 +305,15 @@ class WeatherService {
         // For free plan, max 3 days forecast
         let forecastDays = min(configuration.forecastDays, 3)
         
+        //TESTING: Uncomment below to test API error with invalid key
         let urlString = "\(configuration.weatherForecastEndpoint)?key=\(apiKey)&q=\(query)&days=\(forecastDays)&aqi=no&alerts=no"
+      
+        
+        // DEBUG: Log the actual URL being constructed
+        // print("🔍 DEBUG: Weather API URL: \(urlString)")
+        // print("🔍 DEBUG: API Key: '\(apiKey)'")
+        // print("🔍 DEBUG: Base URL: '\(configuration.weatherBaseURL)'")
+        // print("🔍 DEBUG: Endpoint: '\(configuration.weatherForecastEndpoint)'")
         
         // Log API request (without sensitive data)
         Logger.apiRequest("weather/forecast", parameters: ["q": query, "days": "\(forecastDays)"])
@@ -315,6 +325,7 @@ class WeatherService {
         
         do {
             let startTime = Date()
+            // Use secure URLSession with certificate pinning
             let (data, response) = try await SecureURLSession.shared.data(from: url)
             let responseTime = Date().timeIntervalSince(startTime)
             
@@ -323,6 +334,7 @@ class WeatherService {
                 throw AppError.weatherServiceUnavailable
             }
             
+            // Log API response
             Logger.apiResponse("weather/forecast", statusCode: httpResponse.statusCode, responseTime: responseTime)
             
             switch httpResponse.statusCode {

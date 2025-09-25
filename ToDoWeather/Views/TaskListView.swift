@@ -766,58 +766,65 @@ struct TaskListView: View {
                         )
                         .shadow(color: .blue.opacity(0.2), radius: 15, x: 0, y: 6)
                     
-                    ScrollView {
-                        LazyVStack(spacing: 12) {
-                            ForEach(paginatedTasks) { task in
-                                TaskRow(
-                                    task: task,
-                                    onToggle: {
-                                        // Add haptic feedback
-                                        let impactFeedback = UIImpactFeedbackGenerator(style: .medium)
-                                        impactFeedback.impactOccurred()
-                                        toggleCompletion(for: task)
-                                    },
-                                    isDeleting: deletingTaskIds.contains(task.id)
-                                )
-                                .transition(.asymmetric(
-                                    insertion: .scale.combined(with: .opacity),
-                                    removal: .scale.combined(with: .opacity)
-                                ))
-                                .animation(.spring(response: 0.4, dampingFraction: 0.8), value: task.isCompleted)
-                                .onAppear {
-                                    // Load more items when reaching the end
-                                    if task.id == paginatedTasks.last?.id {
-                                        loadMoreTasks()
-                                    }
-                                }
-                            }
-                            
-                            // Loading indicator for pagination
-                            if isLoadingMore {
-                                HStack {
-                                    Spacer()
-                                    ProgressView()
-                                        .scaleEffect(0.8)
-                                    Text("Loading more tasks...")
-                                        .font(.caption)
-                                        .foregroundColor(.secondary)
-                                    Spacer()
-                                }
-                                .padding()
-                            }
-                            
-                            // End of list indicator
-                            if hasMoreTasks {
-                                Button("Load More Tasks") {
+                    List {
+                        ForEach(paginatedTasks) { task in
+                            TaskRow(
+                                task: task,
+                                onToggle: {
+                                    // Add haptic feedback
+                                    let impactFeedback = UIImpactFeedbackGenerator(style: .medium)
+                                    impactFeedback.impactOccurred()
+                                    toggleCompletion(for: task)
+                                },
+                                isDeleting: deletingTaskIds.contains(task.id)
+                            )
+                            .transition(.asymmetric(
+                                insertion: .scale.combined(with: .opacity),
+                                removal: .scale.combined(with: .opacity)
+                            ))
+                            .animation(.spring(response: 0.4, dampingFraction: 0.8), value: task.isCompleted)
+                            .listRowBackground(Color.clear)
+                            .onAppear {
+                                // Load more items when reaching the end
+                                if task.id == paginatedTasks.last?.id {
                                     loadMoreTasks()
                                 }
-                                .font(.caption)
-                                .foregroundColor(.blue)
-                                .padding()
                             }
                         }
-                        .padding(.horizontal, 4)
+                        .onDelete { indexSet in
+                            Task {
+                                await deleteTaskAsync(at: indexSet, from: paginatedTasks)
+                            }
+                        }
+                        
+                        // Loading indicator for pagination
+                        if isLoadingMore {
+                            HStack {
+                                Spacer()
+                                ProgressView()
+                                    .scaleEffect(0.8)
+                                Text("Loading more tasks...")
+                                    .font(.caption)
+                                    .foregroundColor(.secondary)
+                                Spacer()
+                            }
+                            .padding()
+                            .listRowBackground(Color.clear)
+                        }
+                        
+                        // End of list indicator
+                        if hasMoreTasks {
+                            Button("Load More Tasks") {
+                                loadMoreTasks()
+                            }
+                            .font(.caption)
+                            .foregroundColor(.blue)
+                            .padding()
+                            .listRowBackground(Color.clear)
+                        }
                     }
+                    .listStyle(.plain)
+                    .scrollContentBackground(.hidden)
                 }
                 .padding(.horizontal, 16)
                 .refreshable {
@@ -940,6 +947,11 @@ struct TaskListView: View {
     }
     
     // MARK: - Helpers
+    private func deleteTask(_ task: TaskItem) {
+        context.delete(task)
+        saveContext()
+    }
+    
     private func deleteTaskAsync(at offsets: IndexSet, from tasks: [TaskItem]) async {
         for index in offsets {
             let task = tasks[index]

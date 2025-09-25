@@ -28,27 +28,25 @@ struct WeatherView: View {
     }()
 
     var body: some View {
-        ZStack {
+        ScrollView {
+            contentView
+        }
+        .background(
             // Full screen background for all states
-            if let weather = viewModel.weather {
-                dynamicBackground(for: weather.current.condition.code)
-            } else {
-                // Default background for loading/error states
-                LinearGradient(
-                    colors: [Color.blue.opacity(0.6), Color.cyan.opacity(0.4), Color.white.opacity(0.2)],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
-                .ignoresSafeArea()
-            }
-            
-            // Content
-            ScrollView {
-                VStack(spacing: AppConstants.UI.defaultSpacing) {
-                    contentView
+            Group {
+                if let weather = viewModel.weather {
+                    dynamicBackground(for: weather.current.condition.code)
+                } else {
+                    // Default background for loading/error states
+                    LinearGradient(
+                        colors: [Color.blue.opacity(0.6), Color.cyan.opacity(0.4), Color.white.opacity(0.2)],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
                 }
-                .padding()
             }
+            .ignoresSafeArea()
+        )
         .refreshable {
             if let coord = locationManager.lastLocation {
                 // Clear any cached data to force fresh fetch
@@ -56,7 +54,6 @@ struct WeatherView: View {
                 lastCoord = nil
                 await loadWeather(for: coord)
             }
-        }
         }
         .onAppear {
             locationManager.requestLocation()
@@ -132,13 +129,6 @@ struct WeatherView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(
-            LinearGradient(
-                colors: [Color(.systemBackground), Color(.systemBackground).opacity(0.95)],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-        )
     }
     
     // MARK: - Weather Content View
@@ -154,7 +144,8 @@ struct WeatherView: View {
             weeklyForecastChart(weather: weather)
         }
         .padding(.horizontal, 20)
-        .padding(.vertical, 16)
+        .padding(.top, 20)
+        .padding(.bottom, 40)
         .overlay(
             // Elegant toast notification
             Group {
@@ -509,8 +500,8 @@ struct WeatherView: View {
     
     private func hourlyForecastItem(hour: Hour) -> some View {
         VStack(spacing: 6) {
-                                                Text(hour.hourString)
-                                                    .font(.caption)
+            Text(hour.hourString)
+                .font(.caption)
                 .fontWeight(.medium)
                 .foregroundColor(.primary)
                                                 
@@ -756,14 +747,15 @@ struct WeatherView: View {
         VStack(spacing: 16) {
             Image(systemName: "location.slash")
                 .font(.largeTitle)
-                        .foregroundColor(.red)
+                .foregroundColor(.red)
             
             Text("Location Access Required")
                 .font(.headline)
+                .foregroundColor(.primary)
             
             Text("Location access is required for weather updates. Please enable location access in Settings.")
                 .font(.subheadline)
-                        .foregroundColor(.secondary)
+                .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
             
             Button("Open Settings") {
@@ -772,8 +764,9 @@ struct WeatherView: View {
                 }
             }
             .buttonStyle(.borderedProminent)
-            }
-            .padding()
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding()
         .accessibilityLabel("Location access denied. Please enable it in Settings.")
         .accessibilityAddTraits(.isStaticText)
     }
@@ -782,17 +775,20 @@ struct WeatherView: View {
     
     private var waitingForLocationView: some View {
         VStack(spacing: 16) {
-                                                            ProgressView()
+            ProgressView()
                 .scaleEffect(1.2)
+                .tint(.blue)
             
             Text("Getting your location…")
                 .font(.headline)
+                .foregroundColor(.primary)
             
             Text("Please allow location access to get weather for your current location.")
                 .font(.subheadline)
                 .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding()
         .accessibilityLabel("Waiting for location permission")
         .accessibilityAddTraits(.isStaticText)
@@ -914,7 +910,7 @@ struct DetailItem: View {
                 .foregroundColor(color)
             
             Text(title)
-                                                            .font(.caption)
+                .font(.caption)
                 .foregroundColor(.secondary)
             
             Text(value)
@@ -932,648 +928,6 @@ struct DetailItem: View {
         .accessibilityLabel("\(title): \(value)")
     }
 }
-
-//code 1
-// import SwiftUI
-// import CoreLocation
-
-// struct WeatherView: View {
-//     @StateObject private var viewModel = WeatherViewModel()
-//     @EnvironmentObject private var locationManager: DebouncedLocationManager
-    
-//     @State private var lastUpdated: Date?
-//     @State private var lastCoord: CLLocationCoordinate2D? = nil
-//     @State private var weatherTask: Task<Void, Never>? = nil
-//     @State private var selectedDayId: String? = nil
-    
-//     private let relativeFormatter: RelativeDateTimeFormatter = {
-//         let formatter = RelativeDateTimeFormatter()
-//         formatter.unitsStyle = .full
-//         return formatter
-//     }()
-
-//     var body: some View {
-//         ScrollView {
-//             VStack(spacing: AppConstants.UI.defaultSpacing) {
-//                 contentView
-//             }
-//             .padding()
-//         }
-//         .refreshable {
-//             if let coord = locationManager.lastLocation {
-//                 await loadWeather(for: coord)
-//             }
-//         }
-//         .onAppear {
-//             locationManager.requestLocation()
-//         }
-//         .onReceive(locationManager.$lastLocation.compactMap { $0 }) { coord in
-//             lastCoord = coord
-//             Task { await loadWeather(for: coord) }
-//         }
-//     }
-    
-//     // MARK: - Content View
-    
-//     @ViewBuilder
-//     private var contentView: some View {
-//         if let error = viewModel.lastError {
-//             errorView(error: error, isRetryable: error.isRetryable)
-//         } else if let error = locationManager.locationError {
-//             errorView(error: error, isRetryable: error.isRetryable)
-//         } else if viewModel.isLoading || locationManager.isRequestingLocation {
-//             loadingView
-//         } else if let weather = viewModel.weather {
-//             weatherContentView(weather: weather)
-//         } else if locationManager.authorizationStatus == .denied {
-//             locationDeniedView
-//         } else {
-//             waitingForLocationView
-//         }
-//     }
-    
-//     // MARK: - Error View
-    
-//     private func errorView(error: AppError, isRetryable: Bool) -> some View {
-//         ErrorView(
-//             error: error,
-//             onRetry: isRetryable ? {
-//                 if let location = locationManager.lastLocation {
-//                     Task {
-//                         await viewModel.load(for: location)
-//                     }
-//                 } else {
-//                     locationManager.requestLocation()
-//                 }
-//             } : nil,
-//             onDismiss: !isRetryable ? {
-//                 if error == viewModel.lastError {
-//                     viewModel.lastError = nil
-//                 } else {
-//                     locationManager.locationError = nil
-//                 }
-//             } : nil
-//         )
-//     }
-    
-//     // MARK: - Loading View
-    
-//     private var loadingView: some View {
-//         VStack(spacing: AppConstants.UI.defaultSpacing) {
-//             ProgressView(AppConstants.Text.loadingWeather)
-//                 .accessibilityLabel(AppConstants.Text.loadingWeatherData)
-//                 .accessibilityAddTraits(.updatesFrequently)
-            
-//             if locationManager.isRequestingLocation {
-//                 Text(AppConstants.Text.gettingLocation)
-//                     .font(.caption)
-//                     .foregroundColor(.secondary)
-//                     .accessibilityLabel("Getting your current location")
-//             }
-//         }
-//         .padding()
-//     }
-    
-//     // MARK: - Weather Content View
-    
-//     private func weatherContentView(weather: WeatherResponse) -> some View {
-//         ScrollView {
-//             LazyVStack(spacing: 24) {
-//                 headerCard(weather: weather)
-//                 todayDetailsCard(weather: weather)
-//                 hourlyForecastCard(weather: weather)
-//                 dailyForecastCard(weather: weather)
-//                 weeklyForecastChart(weather: weather)
-//                 lastUpdatedView
-//             }
-//         }
-//     }
-    
-//     // MARK: - Header Card
-    
-//     private func headerCard(weather: WeatherResponse) -> some View {
-//         VStack(spacing: 16) {
-//             locationView(weather: weather)
-//             currentWeatherView(weather: weather)
-//             currentDetailsView(weather: weather)
-//         }
-//         .padding(20)
-//         .background(
-//             RoundedRectangle(cornerRadius: 16)
-//                 .fill(.ultraThinMaterial)
-//                 .shadow(color: .black.opacity(0.1), radius: 10, x: 0, y: 5)
-//         )
-//     }
-    
-//     private func locationView(weather: WeatherResponse) -> some View {
-//         VStack(spacing: 4) {
-//             Text(weather.location.name)
-//                 .font(.title2)
-//                 .fontWeight(.semibold)
-//                 .foregroundColor(.primary)
-            
-//             Text(weather.location.country)
-//                 .font(.subheadline)
-//                 .foregroundColor(.secondary)
-//         }
-//         .accessibilityLabel("Location: \(weather.location.name), \(weather.location.country)")
-//     }
-    
-//     private func currentWeatherView(weather: WeatherResponse) -> some View {
-//         HStack(spacing: 20) {
-//             CachedAsyncImage(url: URL(string: "https:\(weather.current.condition.icon)")) { image in
-//                 image.resizable().scaledToFit()
-//             } placeholder: {
-//                 ProgressView()
-//                     .scaleEffect(0.8)
-//             }
-//             .frame(width: 80, height: 80)
-            
-//             VStack(alignment: .leading, spacing: 4) {
-//                 Text("\(Int(weather.current.temp_c))°C")
-//                     .font(.largeTitle)
-//                     .fontWeight(.bold)
-//                     .foregroundColor(.primary)
-                
-//                 Text(weather.current.condition.text)
-//                     .font(.subheadline)
-//                     .foregroundColor(.secondary)
-//             }
-//         }
-//         .accessibilityElement(children: .combine)
-//         .accessibilityLabel("Current temperature \(Int(weather.current.temp_c)) degrees, \(weather.current.condition.text)")
-//     }
-    
-//     private func currentDetailsView(weather: WeatherResponse) -> some View {
-//         HStack(spacing: 20) {
-//             VStack(spacing: 4) {
-//                 Text("Feels like")
-//                     .font(.caption)
-//                     .foregroundColor(.secondary)
-//                 Text("\(Int(weather.current.feelslike_c))°C")
-//                     .font(.headline)
-//                     .fontWeight(.semibold)
-//             }
-            
-//             VStack(spacing: 4) {
-//                 Text("Humidity")
-//                     .font(.caption)
-//                     .foregroundColor(.secondary)
-//                 Text("\(weather.current.humidity)%")
-//                     .font(.headline)
-//                     .fontWeight(.semibold)
-//             }
-            
-//             VStack(spacing: 4) {
-//                 Text("Wind")
-//                     .font(.caption)
-//                     .foregroundColor(.secondary)
-//                 Text("\(Int(weather.current.wind_kph)) km/h")
-//                     .font(.headline)
-//                     .fontWeight(.semibold)
-//             }
-//         }
-//         .padding(.top, 8)
-//     }
-    
-//     // MARK: - Today Details Card
-    
-//     private func todayDetailsCard(weather: WeatherResponse) -> some View {
-//         VStack(alignment: .leading, spacing: 16) {
-//             Text("Today's Details")
-//                 .font(.headline)
-//                 .fontWeight(.semibold)
-//                 .foregroundColor(.primary)
-            
-//             LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 2), spacing: 16) {
-//                 DetailItem(
-//                     icon: "thermometer.low",
-//                     title: "Low",
-//                     value: "\(formatTemperature(weather.forecast.forecastday.first?.day.mintemp_c ?? 0))°C",
-//                     color: .blue
-//                 )
-                
-//                 DetailItem(
-//                     icon: "thermometer.high",
-//                     title: "High",
-//                     value: "\(formatTemperature(weather.forecast.forecastday.first?.day.maxtemp_c ?? 0))°C",
-//                     color: .red
-//                 )
-                
-//                 DetailItem(
-//                     icon: "sunrise.fill",
-//                     title: "Sunrise",
-//                     value: weather.forecast.forecastday.first?.astro.sunrise ?? "N/A",
-//                     color: .orange
-//                 )
-                
-//                 DetailItem(
-//                     icon: "sunset.fill",
-//                     title: "Sunset",
-//                     value: weather.forecast.forecastday.first?.astro.sunset ?? "N/A",
-//                     color: .purple
-//                 )
-//             }
-//         }
-//         .padding(20)
-//         .background(
-//             RoundedRectangle(cornerRadius: 16)
-//                 .fill(.ultraThinMaterial)
-//                 .shadow(color: .black.opacity(0.1), radius: 10, x: 0, y: 5)
-//         )
-//     }
-    
-//     // MARK: - Hourly Forecast Card
-    
-//     private func hourlyForecastCard(weather: WeatherResponse) -> some View {
-//         VStack(alignment: .leading, spacing: 16) {
-//             Text("Hourly Forecast")
-//                 .font(.headline)
-//                 .fontWeight(.semibold)
-//                 .foregroundColor(.primary)
-            
-//             ScrollView(.horizontal, showsIndicators: false) {
-//                 LazyHStack(spacing: 16) {
-//                     ForEach(weather.forecast.forecastday.first?.hour.prefix(24) ?? []) { hour in
-//                         hourlyForecastItem(hour: hour)
-//                     }
-//                 }
-//                 .padding(.horizontal, 4)
-//             }
-//         }
-//         .padding(20)
-//         .background(
-//             RoundedRectangle(cornerRadius: 16)
-//                 .fill(.ultraThinMaterial)
-//                 .shadow(color: .black.opacity(0.1), radius: 10, x: 0, y: 5)
-//         )
-//     }
-    
-//     private func hourlyForecastItem(hour: Hour) -> some View {
-//         VStack(spacing: 6) {
-//             Text(hour.hourString)
-//                 .font(.caption)
-//                 .fontWeight(.medium)
-//                 .foregroundColor(.primary)
-            
-//             CachedAsyncImage(url: URL(string: "https:\(hour.condition.icon)")) { image in
-//                 image.resizable().scaledToFit()
-//             } placeholder: {
-//                 ProgressView()
-//                     .scaleEffect(0.8)
-//             }
-//             .frame(width: 32, height: 32)
-            
-//             Text("\(Int(hour.temp_c))°")
-//                 .font(.caption)
-//                 .fontWeight(.semibold)
-//                 .foregroundColor(.primary)
-            
-//             rainChanceView(hour: hour)
-//             snowChanceView(hour: hour)
-//         }
-//         .padding(.horizontal, 8)
-//         .padding(.vertical, 6)
-//         .background(
-//             RoundedRectangle(cornerRadius: 8)
-//                 .fill(.ultraThinMaterial)
-//         )
-//         .accessibilityElement(children: .combine)
-//         .accessibilityLabel("\(hour.hourString): \(Int(hour.temp_c)) degrees, \(hour.condition.text)")
-//     }
-    
-//     private func rainChanceView(hour: Hour) -> some View {
-//         Group {
-//             if let rain = hour.chance_of_rain, rain > 0 {
-//                 HStack(spacing: 3) {
-//                     Image(systemName: "cloud.rain.fill")
-//                         .font(.caption2)
-//                     Text("\(rain)%")
-//                         .font(.caption2)
-//                 }
-//                 .foregroundColor(.blue)
-//             } else {
-//                 HStack(spacing: 3) {
-//                     Image(systemName: "cloud.rain.fill")
-//                         .font(.caption2)
-//                     Text("0%")
-//                         .font(.caption2)
-//                 }
-//                 .foregroundColor(.clear)
-//                 .accessibilityHidden(true)
-//             }
-//         }
-//     }
-    
-//     private func snowChanceView(hour: Hour) -> some View {
-//         Group {
-//             if let snow = hour.chance_of_snow, snow > 0 {
-//                 HStack(spacing: 3) {
-//                     Image(systemName: "snowflake")
-//                         .font(.caption2)
-//                     Text("\(snow)%")
-//                         .font(.caption2)
-//                 }
-//                 .foregroundColor(.cyan)
-//             } else {
-//                 HStack(spacing: 3) {
-//                     Image(systemName: "snowflake")
-//                         .font(.caption2)
-//                     Text("0%")
-//                         .font(.caption2)
-//                 }
-//                 .foregroundColor(.clear)
-//                 .accessibilityHidden(true)
-//             }
-//         }
-//     }
-    
-//     // MARK: - Daily Forecast Card
-    
-//     private func dailyForecastCard(weather: WeatherResponse) -> some View {
-//         VStack(alignment: .leading, spacing: 16) {
-//             Text("\(weather.forecast.forecastday.count)-Day Forecast")
-//                 .font(.headline)
-//                 .fontWeight(.semibold)
-//                 .foregroundColor(.primary)
-            
-//             LazyVStack(alignment: .leading, spacing: 10) {
-//                 ForEach(weather.forecast.forecastday) { day in
-//                     dailyForecastItem(day: day)
-//                 }
-//             }
-//         }
-//         .padding(20)
-//         .background(
-//             RoundedRectangle(cornerRadius: 16)
-//                 .fill(.ultraThinMaterial)
-//                 .shadow(color: .black.opacity(0.1), radius: 10, x: 0, y: 5)
-//         )
-//     }
-    
-//     private func dailyForecastItem(day: ForecastDay) -> some View {
-//         VStack(spacing: 0) {
-//             VStack(spacing: 8) {
-//                 HStack(spacing: 16) {
-//                     Text(day.weekday)
-//                         .font(.subheadline)
-//                         .fontWeight(.medium)
-//                         .foregroundColor(.primary)
-//                         .frame(width: 60, alignment: .leading)
-//                         .accessibilityLabel("Day: \(day.weekdayFull)")
-                    
-//                     CachedAsyncImage(url: URL(string: "https:\(day.day.condition.icon)")) { image in
-//                         image.resizable().scaledToFit()
-//                     } placeholder: {
-//                         ProgressView()
-//                             .scaleEffect(0.8)
-//                     }
-//                     .frame(width: 32, height: 32)
-//                     .accessibilityLabel("Weather icon for \(day.weekdayFull)")
-                    
-//                     HStack(spacing: 8) {
-//                         Text("\(formatTemperature(day.day.mintemp_c))° /")
-//                             .font(.subheadline)
-//                             .fontWeight(.semibold)
-//                             .foregroundColor(.primary)
-                        
-//                         Text("\(formatTemperature(day.day.maxtemp_c))°")
-//                             .font(.subheadline)
-//                             .fontWeight(.semibold)
-//                             .foregroundColor(.primary)
-//                     }
-//                     .frame(width: 80, alignment: .leading)
-                    
-//                     Spacer()
-                    
-//                     HStack(spacing: 8) {
-//                         if let rain = day.day.daily_chance_of_rain, rain > 0 {
-//                             HStack(spacing: 3) {
-//                                 Image(systemName: "cloud.rain.fill")
-//                                     .font(.caption2)
-//                                 Text("\(rain)%")
-//                                     .font(.caption2)
-//                             }
-//                             .foregroundColor(.blue)
-//                         }
-                        
-//                         if let snow = day.day.daily_chance_of_snow, snow > 0 {
-//                             HStack(spacing: 3) {
-//                                 Image(systemName: "snowflake")
-//                                     .font(.caption2)
-//                                 Text("\(snow)%")
-//                                     .font(.caption2)
-//                             }
-//                             .foregroundColor(.cyan)
-//                         }
-//                     }
-                    
-//                     Button(action: {
-//                         withAnimation(.easeInOut(duration: 0.3)) {
-//                             selectedDayId = selectedDayId == day.id ? nil : day.id
-//                         }
-//                     }) {
-//                         Image(systemName: selectedDayId == day.id ? "chevron.up" : "chevron.down")
-//                             .font(.caption)
-//                             .foregroundColor(.secondary)
-//                     }
-//                     .accessibilityLabel("\(day.weekdayFull): \(formatTemperature(day.day.mintemp_c)) to \(formatTemperature(day.day.maxtemp_c)) degrees, \(day.day.condition.text)\(rainSnowAccessibilityText(day: day)). Tap to \(selectedDayId == day.id ? "collapse" : "expand") hourly forecast")
-//                 }
-                
-//                 // Condition text on its own line
-//                 HStack {
-//                     Text(day.day.condition.text)
-//                         .font(.caption)
-//                         .foregroundColor(.secondary)
-//                         .multilineTextAlignment(.leading)
-                    
-//                     Spacer()
-//                 }
-//                 .padding(.leading, 76) // Align with the content above (60 + 16)
-//             }
-//             .padding(.vertical, 4)
-            
-//             if selectedDayId == day.id {
-//                 expandedHourlyForecast(day: day)
-//             }
-//         }
-//     }
-    
-//     private func expandedHourlyForecast(day: ForecastDay) -> some View {
-//         ScrollView(.horizontal, showsIndicators: false) {
-//             LazyHStack(spacing: 16) {
-//                 ForEach(day.hour) { hour in
-//                     hourlyForecastItem(hour: hour)
-//                 }
-//             }
-//             .padding(.horizontal, 4)
-//         }
-//         .padding(.top, 8)
-//     }
-    
-//     // MARK: - Weekly Forecast Chart
-    
-//     private func weeklyForecastChart(weather: WeatherResponse) -> some View {
-//         VStack(alignment: .leading, spacing: 16) {
-//             Text("Temperature Trend")
-//                 .font(.headline)
-//                 .fontWeight(.semibold)
-//                 .foregroundColor(.primary)
-            
-//             WeeklyForecastChart(forecast: weather.forecast.forecastday)
-//         }
-//         .padding(20)
-//         .background(
-//             RoundedRectangle(cornerRadius: 16)
-//                 .fill(.ultraThinMaterial)
-//                 .shadow(color: .black.opacity(0.1), radius: 10, x: 0, y: 5)
-//         )
-//     }
-    
-//     // MARK: - Last Updated View
-    
-//     private var lastUpdatedView: some View {
-//         Group {
-//             if let lastUpdated = lastUpdated {
-//                 HStack {
-//                     Spacer()
-//                     Text("Last updated: \(lastUpdated, formatter: relativeFormatter)")
-//                         .font(.caption)
-//                         .foregroundColor(.secondary)
-//                         .accessibilityLabel("Last updated \(lastUpdated, formatter: relativeFormatter)")
-//                     Spacer()
-//                 }
-//                 .padding(.top, 8)
-//             }
-//         }
-//     }
-    
-//     // MARK: - Location Denied View
-    
-//     private var locationDeniedView: some View {
-//         VStack(spacing: 16) {
-//             Image(systemName: "location.slash")
-//                 .font(.largeTitle)
-//                 .foregroundColor(.red)
-            
-//             Text("Location Access Required")
-//                 .font(.headline)
-            
-//             Text("Location access is required for weather updates. Please enable location access in Settings.")
-//                 .font(.subheadline)
-//                 .foregroundColor(.secondary)
-//                 .multilineTextAlignment(.center)
-            
-//             Button("Open Settings") {
-//                 if let settingsUrl = URL(string: UIApplication.openSettingsURLString) {
-//                     UIApplication.shared.open(settingsUrl)
-//                 }
-//             }
-//             .buttonStyle(.borderedProminent)
-//         }
-//         .padding()
-//         .accessibilityLabel("Location access denied. Please enable it in Settings.")
-//         .accessibilityAddTraits(.isStaticText)
-//     }
-    
-//     // MARK: - Waiting for Location View
-    
-//     private var waitingForLocationView: some View {
-//         VStack(spacing: 16) {
-//             ProgressView()
-//                 .scaleEffect(1.2)
-            
-//             Text("Getting your location…")
-//                 .font(.headline)
-            
-//             Text("Please allow location access to get weather for your current location.")
-//                 .font(.subheadline)
-//                 .foregroundColor(.secondary)
-//                 .multilineTextAlignment(.center)
-//         }
-//         .padding()
-//         .accessibilityLabel("Waiting for location permission")
-//         .accessibilityAddTraits(.isStaticText)
-//     }
-    
-//     // MARK: - Helper Functions
-    
-//     private func formatTemperature(_ temperature: Double) -> String {
-//         let formatter = NumberFormatter()
-//         formatter.numberStyle = .decimal
-//         formatter.usesGroupingSeparator = false
-//         formatter.minimumFractionDigits = 0
-//         formatter.maximumFractionDigits = 0
-//         formatter.negativePrefix = "−"  // Use proper minus sign
-//         return formatter.string(from: NSNumber(value: temperature.rounded())) ?? "\(Int(temperature.rounded()))"
-//     }
-    
-//     private func rainSnowAccessibilityText(day: ForecastDay) -> String {
-//         var accessibilityText = ""
-        
-//         if let rain = day.day.daily_chance_of_rain, rain > 0 {
-//             accessibilityText += ", \(rain) percent chance of rain"
-//         }
-        
-//         if let snow = day.day.daily_chance_of_snow, snow > 0 {
-//             accessibilityText += ", \(snow) percent chance of snow"
-//         }
-        
-//         return accessibilityText
-//     }
-    
-    
-//     private func loadWeather(for coord: CLLocationCoordinate2D) async {
-//         // Check if we already have recent weather data for this location
-//         if let lastUpdated = lastUpdated,
-//            let lastCoord = lastCoord,
-//            lastCoord.latitude == coord.latitude && lastCoord.longitude == coord.longitude,
-//            Date().timeIntervalSince(lastUpdated) < AppConstants.Network.weatherDataCacheTimeInterval {
-//             Logger.debug("Using cached weather data for location", category: .weather)
-//             return
-//         }
-        
-//         weatherTask?.cancel()
-//         weatherTask = Task {
-//             await viewModel.load(for: coord)
-//             lastUpdated = Date()
-//         }
-//     }
-// }
-
-// // MARK: - Detail Item Component
-
-// struct DetailItem: View {
-//     let icon: String
-//     let title: String
-//     let value: String
-//     let color: Color
-    
-//     var body: some View {
-//         VStack(spacing: 8) {
-//             Image(systemName: icon)
-//                 .font(.title2)
-//                 .foregroundColor(color)
-            
-//             Text(title)
-//                 .font(.caption)
-//                 .foregroundColor(.secondary)
-            
-//             Text(value)
-//                 .font(.headline)
-//                 .fontWeight(.semibold)
-//                 .foregroundColor(.primary)
-//         }
-//         .frame(maxWidth: .infinity)
-//         .padding(.vertical, 12)
-//         .background(
-//             RoundedRectangle(cornerRadius: 8)
-//                 .fill(.ultraThinMaterial)
-//         )
-//         .accessibilityElement(children: .combine)
-//         .accessibilityLabel("\(title): \(value)")
-//     }
-// }
 
 // MARK: - Animated Weather Icon
 

@@ -90,7 +90,6 @@ struct AddTaskView: View {
 
     @State private var title: String = ""
     @State private var details: String = ""
-    @State private var isCompleted: Bool = false
     @State private var category: TaskCategory = .personal
     @State private var dueDate: Date = Date()
     @State private var hasDueDate: Bool = false
@@ -142,7 +141,6 @@ struct AddTaskView: View {
         VStack(spacing: 20) {
             titleSection
             detailsSection
-            completedToggle
         }
         .padding(20)
         .background(
@@ -236,32 +234,32 @@ struct AddTaskView: View {
     
     // MARK: - Completed Toggle
     
-    private var completedToggle: some View {
-        HStack {
-            Text("Mark as Completed")
-                .font(.subheadline)
-                .fontWeight(.medium)
-                .foregroundColor(.primary)
+    // private var completedToggle: some View {
+    //     HStack {
+    //         Text("Mark as Completed")
+    //             .font(.subheadline)
+    //             .fontWeight(.medium)
+    //             .foregroundColor(.primary)
             
-            Spacer()
+    //         Spacer()
             
-            Toggle("", isOn: $isCompleted)
-                .onChange(of: isCompleted) { _, newValue in
-                    // Add haptic feedback
-                    let impactFeedback = UIImpactFeedbackGenerator(style: .medium)
-                    impactFeedback.impactOccurred()
-                }
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
-        .background(
-            RoundedRectangle(cornerRadius: 8)
-                .fill(.ultraThinMaterial)
-        )
-        .accessibilityLabel("Mark task as completed")
-        .accessibilityValue(isCompleted ? "Completed" : "Not completed")
-        .accessibilityHint("Toggle to mark this task as completed or incomplete")
-    }
+    //         Toggle("", isOn: $isCompleted)
+    //             .onChange(of: isCompleted) { _, newValue in
+    //                 // Add haptic feedback
+    //                 let impactFeedback = UIImpactFeedbackGenerator(style: .medium)
+    //                 impactFeedback.impactOccurred()
+    //             }
+    //     }
+    //     .padding(.horizontal, 16)
+    //     .padding(.vertical, 12)
+    //     .background(
+    //         RoundedRectangle(cornerRadius: 8)
+    //             .fill(.ultraThinMaterial)
+    //     )
+    //     .accessibilityLabel("Mark task as completed")
+    //     .accessibilityValue(isCompleted ? "Completed" : "Not completed")
+    //     .accessibilityHint("Toggle to mark this task as completed or incomplete")
+    // }
     
     // MARK: - Category and Due Date Card
     
@@ -428,7 +426,7 @@ struct AddTaskView: View {
         let newTask = TaskItem(
             title: title.trimmingCharacters(in: .whitespaces),
             details: details.trimmingCharacters(in: .whitespaces).isEmpty ? nil : details,
-            isCompleted: isCompleted,
+            isCompleted: false,
             category: category,
             dueDate: hasDueDate ? dueDate : nil
         )

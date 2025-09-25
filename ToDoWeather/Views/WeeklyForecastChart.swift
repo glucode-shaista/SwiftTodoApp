@@ -167,8 +167,9 @@ struct WeeklyForecastChart: View {
         .chartLegend(position: .bottom, alignment: .center) {
             legendView
         }
-        .frame(height: 200)
+        .frame(height: 220)
         .padding(.horizontal, 8)
+        .padding(.bottom, 10)
         .accessibilityLabel("Weekly temperature forecast chart")
         .accessibilityHint("Shows maximum and minimum temperatures for the next 7 days")
     }
