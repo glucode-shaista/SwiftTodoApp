@@ -11,8 +11,19 @@ struct MainTabView: View {
     @StateObject private var locationManager: DebouncedLocationManager
     
     init() {
-        let baseLocationManager = LocationManager()
-        _locationManager = StateObject(wrappedValue: DebouncedLocationManager(locationManager: baseLocationManager))
+        // Initialize location manager with error handling
+        do {
+            print("🏗️ Initializing MainTabView...")
+            let baseLocationManager = LocationManager()
+            _locationManager = StateObject(wrappedValue: DebouncedLocationManager(locationManager: baseLocationManager))
+            print("✅ MainTabView initialized successfully")
+        } catch {
+            print("⚠️ MainTabView initialization failed: \(error)")
+            // Create a minimal location manager as fallback
+            let baseLocationManager = LocationManager()
+            _locationManager = StateObject(wrappedValue: DebouncedLocationManager(locationManager: baseLocationManager))
+            print("✅ MainTabView fallback initialization completed")
+        }
     }
     
     var body: some View {

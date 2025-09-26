@@ -96,7 +96,7 @@ import Foundation
 import CoreLocation
 import Combine
 
-final class LocationManager: NSObject, ObservableObject {
+final class LocationManager: NSObject, ObservableObject, @unchecked Sendable {
     @Published var lastLocation: CLLocationCoordinate2D?
     @Published var authorizationStatus: CLAuthorizationStatus = .notDetermined
     @Published var locationError: AppError?
@@ -107,8 +107,10 @@ final class LocationManager: NSObject, ObservableObject {
 
     override init() {
         super.init()
+        print("📍 Initializing LocationManager...")
         manager.delegate = self
         manager.desiredAccuracy = kCLLocationAccuracyKilometer
+        print("✅ LocationManager initialized successfully")
     }
 
     func requestLocation() {
@@ -119,8 +121,10 @@ final class LocationManager: NSObject, ObservableObject {
         // First check if location services are enabled globally
         guard CLLocationManager.locationServicesEnabled() else {
             Logger.location("Location services disabled", level: .error)
-            locationError = .locationServiceDisabled
-            isRequestingLocation = false
+            DispatchQueue.main.async {
+                self.locationError = .locationServiceDisabled
+                self.isRequestingLocation = false
+            }
             return
         }
         
@@ -167,7 +171,9 @@ extension LocationManager: CLLocationManagerDelegate {
         
         // First check if location services are enabled globally
         guard CLLocationManager.locationServicesEnabled() else {
-            locationError = .locationServiceDisabled
+            DispatchQueue.main.async {
+                self.locationError = .locationServiceDisabled
+            }
             return
         }
         

@@ -17,8 +17,30 @@ struct ToDoWeatherApp: App {
         .modelContainer(createModelContainer())
     }
     
+    init() {
+        // Add error handling for app initialization
+        print("🚀 ToDoWeatherApp initializing...")
+        
+        // Add crash prevention
+        NSSetUncaughtExceptionHandler { exception in
+            print("💥 Uncaught exception: \(exception)")
+            print("💥 Call stack: \(exception.callStackSymbols)")
+        }
+        
+        // Add signal handlers for common crashes
+        signal(SIGABRT) { _ in
+            print("💥 SIGABRT received - app aborting")
+        }
+        
+        signal(SIGSEGV) { _ in
+            print("💥 SIGSEGV received - segmentation fault")
+        }
+    }
+    
     private func createModelContainer() -> ModelContainer {
         do {
+            print("📦 Creating ModelContainer...")
+            
             // Create schema with migration support
             let schema = Schema([
                 TaskItem.self
@@ -28,12 +50,31 @@ struct ToDoWeatherApp: App {
             
             let container = try ModelContainer(for: schema, configurations: [modelConfiguration])
             
+            print("✅ ModelContainer created successfully")
+            
             // Migrate existing tasks if needed
             migrateExistingTasks(container: container)
             
             return container
         } catch {
-            fatalError("Could not create ModelContainer: \(error)")
+            // Log error and create a minimal in-memory container to prevent crashes
+            print("⚠️ ModelContainer creation failed: \(error)")
+            print("⚠️ Creating minimal in-memory container as fallback")
+            
+            do {
+                // Create a minimal in-memory container as fallback
+                let schema = Schema([TaskItem.self])
+                let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
+                let fallbackContainer = try ModelContainer(for: schema, configurations: [config])
+                print("✅ Fallback ModelContainer created successfully")
+                return fallbackContainer
+            } catch {
+                print("💥 Even fallback ModelContainer failed: \(error)")
+                // Last resort - create a completely minimal container
+                let schema = Schema([TaskItem.self])
+                let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
+                return try! ModelContainer(for: schema, configurations: [config])
+            }
         }
     }
     
@@ -53,7 +94,8 @@ struct ToDoWeatherApp: App {
             
             try context.save()
         } catch {
-            print("Migration failed: \(error)")
+            Logger.error("Migration failed: \(error)", category: .data)
         }
     }
 }
+

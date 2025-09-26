@@ -19,7 +19,8 @@ public final class SecureURLSession: NSObject, @unchecked Sendable {
         config.timeoutIntervalForRequest = AppConstants.Network.requestTimeout
         config.timeoutIntervalForResource = AppConstants.Network.resourceTimeout
         config.httpMaximumConnectionsPerHost = AppConstants.Network.maxConnectionsPerHost
-        config.httpShouldUsePipelining = true
+        // httpShouldUsePipelining deprecated in iOS 18.4 - using HTTP/2 and HTTP/3 instead
+        // config.httpShouldUsePipelining = true
         config.httpShouldSetCookies = false // Disable cookies for security
         
         // Security headers
@@ -107,11 +108,11 @@ extension SecureURLSession: URLSessionDelegate {
         
         // Check certificate chain
         let policy = SecPolicyCreateSSL(true, challenge.protectionSpace.host as CFString)
-        var result: SecTrustResultType = .invalid
+        var error: CFError?
         
-        let status = SecTrustEvaluate(serverTrust, &result)
-        guard status == errSecSuccess else {
-            Logger.error("Certificate evaluation failed with status: \(status)", category: .network)
+        let isValid = SecTrustEvaluateWithError(serverTrust, &error)
+        guard isValid else {
+            Logger.error("Certificate evaluation failed: \(error?.localizedDescription ?? "Unknown error")", category: .network)
             completionHandler(.cancelAuthenticationChallenge, nil)
             return
         }

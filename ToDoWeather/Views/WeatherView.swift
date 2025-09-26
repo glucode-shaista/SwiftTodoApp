@@ -56,6 +56,8 @@ struct WeatherView: View {
             }
         }
         .onAppear {
+            // Only request location when WeatherView appears (user navigates to Weather tab)
+            print("🌤️ WeatherView appeared - requesting location")
             locationManager.requestLocation()
         }
         .onReceive(locationManager.$lastLocation.compactMap { $0 }) { coord in
@@ -419,9 +421,9 @@ struct WeatherView: View {
                 }
             }
             
-            print("✅ Task added: \(suggestion.title)")
+            Logger.info("Task added: \(suggestion.title)", category: .data)
         } catch {
-            print("❌ Failed to add task: \(error)")
+            Logger.error("Failed to add task: \(error)", category: .data)
         }
     }
     

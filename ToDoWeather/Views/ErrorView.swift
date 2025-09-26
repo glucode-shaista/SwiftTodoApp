@@ -169,18 +169,18 @@ struct ErrorView: View {
     VStack(spacing: 20) {
         ErrorView(
             error: .locationPermissionDenied,
-            onRetry: { print("Retry tapped") },
-            onDismiss: { print("Dismiss tapped") }
+            onRetry: { Logger.info("Retry tapped", category: .ui) },
+            onDismiss: { Logger.info("Dismiss tapped", category: .ui) }
         )
         
         ErrorView(
             error: .weatherServiceUnavailable,
-            onRetry: { print("Retry tapped") }
+            onRetry: { Logger.info("Retry tapped", category: .ui) }
         )
         
         ErrorView(
             error: .networkUnavailable,
-            onRetry: { print("Retry tapped") }
+            onRetry: { Logger.info("Retry tapped", category: .ui) }
         )
     }
     .padding()

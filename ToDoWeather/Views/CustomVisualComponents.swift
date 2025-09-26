@@ -48,7 +48,7 @@ struct ModernProgressIndicator: View {
         .onAppear {
             animatedProgress = progress
         }
-        .onChange(of: progress) { newValue in
+        .onChange(of: progress) { _, newValue in
             withAnimation(.easeInOut(duration: 0.5)) {
                 animatedProgress = newValue
             }
@@ -367,7 +367,7 @@ struct PulsingCircle: View {
         AnimatedTemperatureDisplay(temperature: 25, size: 48, color: .blue)
         
         FloatingActionButton(icon: "plus", color: .blue) {
-            print("FAB tapped")
+            Logger.info("FAB tapped", category: .ui)
         }
         
         GlassCard {

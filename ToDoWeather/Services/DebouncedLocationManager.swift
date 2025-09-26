@@ -21,8 +21,13 @@ class DebouncedLocationManager: ObservableObject, @unchecked Sendable {
     private let debounceInterval: TimeInterval = AppConstants.Location.debounceInterval
     
     init(locationManager: LocationManager = LocationManager()) {
+        print("🔄 Initializing DebouncedLocationManager...")
         self.locationManager = locationManager
         setupLocationUpdates()
+        
+        // Don't request location immediately - wait for user to go to Weather tab
+        // This prevents crashes on app launch
+        print("✅ DebouncedLocationManager initialized successfully")
     }
     
     private func setupLocationUpdates() {
@@ -85,6 +90,13 @@ class DebouncedLocationManager: ObservableObject, @unchecked Sendable {
     }
     
     func requestLocation() {
+        // Prevent multiple simultaneous location requests
+        guard !isRequestingLocation else {
+            Logger.debug("Location request already in progress, skipping", category: .location)
+            return
+        }
+        
+        Logger.debug("Requesting location from DebouncedLocationManager", category: .location)
         isRequestingLocation = true
         locationManager.requestLocation()
     }
