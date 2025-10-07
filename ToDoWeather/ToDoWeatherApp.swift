@@ -10,9 +10,18 @@ import SwiftData
 
 @main
 struct ToDoWeatherApp: App {
+    @StateObject private var onboardingManager = OnboardingManager()
+    
     var body: some Scene {
         WindowGroup {
-            MainTabView()
+            Group {
+                if onboardingManager.hasCompletedOnboarding {
+                    MainTabView()
+                } else {
+                    OnboardingView()
+                }
+            }
+            .environmentObject(onboardingManager)
         }
         .modelContainer(createModelContainer())
     }

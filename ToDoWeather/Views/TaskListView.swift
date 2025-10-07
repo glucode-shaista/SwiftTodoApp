@@ -443,6 +443,7 @@ struct TaskListView: View {
     @State private var sortBy: TaskSortOption = .dueDate
     @State private var showFilters: Bool = false
     @State private var showWidgets: Bool = true
+    @State private var searchText: String = ""
     
     // Pagination and lazy loading
     @State private var currentPage: Int = 0
@@ -587,6 +588,9 @@ struct TaskListView: View {
                 .accessibilityHint("Tap to create a new task")
             }
             
+            // Search Bar
+            searchBar
+            
             // Segmented Control and Widget Button Row
             HStack {
                 Picker("Tasks", selection: $selectedTab) {
@@ -613,6 +617,50 @@ struct TaskListView: View {
         }
         .padding(.horizontal)
         .padding(.top, 20)
+    }
+    
+    private var searchBar: some View {
+        HStack {
+            HStack {
+                Image(systemName: "magnifyingglass")
+                    .foregroundColor(.secondary)
+                    .font(.system(size: 16, weight: .medium))
+                
+                TextField("Search tasks...", text: $searchText)
+                    .textFieldStyle(.plain)
+                    .font(.system(size: 16, weight: .medium, design: .rounded))
+                    .onChange(of: searchText) { _, _ in
+                        resetPagination()
+                    }
+                
+                if !searchText.isEmpty {
+                    Button(action: {
+                        searchText = ""
+                    }) {
+                        Image(systemName: "xmark.circle.fill")
+                            .foregroundColor(.secondary)
+                            .font(.system(size: 16))
+                    }
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .background(
+                RoundedRectangle(cornerRadius: 12)
+                    .fill(.ultraThinMaterial)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 12)
+                            .stroke(
+                                LinearGradient(
+                                    colors: [Color.blue.opacity(0.3), Color.purple.opacity(0.2)],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                ),
+                                lineWidth: 1
+                            )
+                    )
+            )
+        }
     }
     
     private var filterBar: some View {
@@ -844,7 +892,12 @@ struct TaskListView: View {
             // Filter by category
             let matchesCategory = selectedCategory == nil || task.category == selectedCategory
             
-            return matchesStatus && matchesCategory
+            // Filter by search text
+            let matchesSearch = searchText.isEmpty || 
+                task.title.localizedCaseInsensitiveContains(searchText) ||
+                (task.details?.localizedCaseInsensitiveContains(searchText) ?? false)
+            
+            return matchesStatus && matchesCategory && matchesSearch
         }
         
         return filtered.sorted { task1, task2 in

@@ -147,11 +147,24 @@ struct AllTasksWidgetCard: View {
                 }
             }
             .padding(16)
-            .background(Color(.systemBackground))
+            .background(.ultraThinMaterial)
             .cornerRadius(16)
             .overlay(
                 RoundedRectangle(cornerRadius: 16)
-                    .stroke(Color(red: 0.6, green: 0.4, blue: 0.8), lineWidth: 3)
+                    //.stroke(Color(red: 0.8, green: 0.6, blue: 0.9), lineWidth: 3)
+                    .stroke(
+                        LinearGradient(
+                            colors: [
+                                Color.blue.opacity(0.6),
+                                Color.purple.opacity(0.4),
+                                Color.cyan.opacity(0.3)
+                            ],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        lineWidth: 3
+                    )
+                    
             )
             .shadow(color: .black.opacity(0.1), radius: 3, x: 0, y: 2)
         }
@@ -244,11 +257,23 @@ struct CategoryWidgetCard: View {
             }
             .padding(12)
             .frame(height: 120)
-            .background(Color(.systemBackground))
+            .background(.ultraThinMaterial)
             .cornerRadius(12)
             .overlay(
                 RoundedRectangle(cornerRadius: 12)
-                    .stroke(Color(red: 0.6, green: 0.4, blue: 0.8), lineWidth: 3)
+                    //.stroke(Color(red: 0.8, green: 0.6, blue: 0.9), lineWidth: 3)
+                    .stroke(
+                        LinearGradient(
+                            colors: [
+                                Color.blue.opacity(0.6),
+                                Color.purple.opacity(0.4),
+                                Color.cyan.opacity(0.3)
+                            ],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        lineWidth: 3
+                    )
             )
             .shadow(color: .black.opacity(0.1), radius: 2, x: 0, y: 1)
         }

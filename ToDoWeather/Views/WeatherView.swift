@@ -216,24 +216,43 @@ struct WeatherView: View {
         .accessibilityLabel("Location: \(weather.location.name), \(weather.location.country)")
     }
     
-    private func currentWeatherView(weather: WeatherResponse) -> some View {
-        HStack(spacing: 20) {
-            AnimatedWeatherIcon(condition: weather.current.condition.code)
-                .frame(width: 80, height: 80)
+    // private func currentWeatherView(weather: WeatherResponse) -> some View {
+    //     HStack(spacing: 20) {
+    //         AnimatedWeatherIcon(condition: weather.current.condition.code)
+    //             .frame(width: 80, height: 80)
             
-            VStack(alignment: .leading, spacing: 4) {
-                Text("\(formatTemperature(weather.current.temp_c))°")
-                    .font(.system(size: 48, weight: .thin, design: .default))
-                    .foregroundColor(.primary)
+    //         VStack(alignment: .leading, spacing: 4) {
+    //             Text("\(formatTemperature(weather.current.temp_c))°")
+    //                 .font(.system(size: 48, weight: .thin, design: .default))
+    //                 .foregroundColor(.primary)
                 
-                Text(weather.current.condition.text)
-                    .font(.subheadline)
-                    .foregroundColor(.secondary)
-            }
+    //             Text(weather.current.condition.text)
+    //                 .font(.subheadline)
+    //                 .foregroundColor(.secondary)
+    //         }
+    //     }
+    //     .accessibilityElement(children: .combine)
+    //     .accessibilityLabel("Current temperature \(formatTemperature(weather.current.temp_c)) degrees, \(weather.current.condition.text)")
+    // }
+
+    private func currentWeatherView(weather: WeatherResponse) -> some View {
+    VStack(spacing: 16) {
+        AnimatedWeatherIcon(condition: weather.current.condition.code)
+            .frame(width: 80, height: 80)
+        
+        VStack(spacing: 4) {
+            Text("\(formatTemperature(weather.current.temp_c))°")
+                .font(.system(size: 48, weight: .thin, design: .default))
+                .foregroundColor(.primary)
+            
+            Text(weather.current.condition.text)
+                .font(.subheadline)
+                .foregroundColor(.secondary)
         }
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("Current temperature \(formatTemperature(weather.current.temp_c)) degrees, \(weather.current.condition.text)")
     }
+    .accessibilityElement(children: .combine)
+    .accessibilityLabel("Current temperature \(formatTemperature(weather.current.temp_c)) degrees, \(weather.current.condition.text)")
+}
     
     private func currentDetailsView(weather: WeatherResponse) -> some View {
         VStack(spacing: 16) {

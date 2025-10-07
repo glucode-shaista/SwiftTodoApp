@@ -40,6 +40,12 @@ struct MainTabView: View {
                     Image(systemName: "cloud.sun")
                     Text("Weather")
                 }
+            
+             SettingsView()
+                 .tabItem {
+                     Image(systemName: "gear")
+                     Text("Settings")
+                 }
         }
     }
 }
