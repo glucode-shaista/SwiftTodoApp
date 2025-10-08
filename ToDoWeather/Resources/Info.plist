@@ -1,43 +1,52 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
- "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    <!-- App display name -->
-    <key>CFBundleDisplayName</key>
-    <string>ToDoWeather</string>
-    
-    <!-- Bundle identifier -->
-    <key>CFBundleIdentifier</key>
-    <string>com.yourname.ToDoWeather</string>
-    
-    <!-- Minimum iOS version -->
-    <key>MinimumOSVersion</key>
-    <string>17.0</string>
-    
-    <!-- App supports portrait orientation -->
-    <key>UISupportedInterfaceOrientations</key>
-    <array>
-        <string>UIInterfaceOrientationPortrait</string>
-    </array>
-    
-    <!-- Required for accessing user location -->
-    <key>NSLocationWhenInUseUsageDescription</key>
-    <string>We need your location to show the weather.</string>
-    
-    <!-- Optional: allow HTTP requests if needed -->
-    <key>NSAppTransportSecurity</key>
-    <dict>
-        <key>NSAllowsArbitraryLoads</key>
-        <true/>
-    </dict>
-    
-    <!-- Weather API Key from environment or build settings -->
-    <key>WEATHER_API_KEY</key>
-    <string>$(WEATHER_API_KEY)</string>
-    
-    <!-- Weather Base URL from environment or build settings -->
-    <key>WEATHER_BASE_URL</key>
-    <string>$(WEATHER_BASE_URL)</string>
+	<!-- App display name -->
+	<key>CFBundleDisplayName</key>
+	<string>ToDoWeather</string>
+
+	<!-- Bundle identifier -->
+	<key>CFBundleIdentifier</key>
+	<string>com.yourname.ToDoWeather</string>
+
+	<!-- App icons -->
+	<key>CFBundleIcons</key>
+	<dict>
+		<key>CFBundlePrimaryIcon</key>
+		<dict>
+			<key>CFBundleIconFiles</key>
+			<array/>
+		</dict>
+	</dict>
+
+	<!-- Minimum iOS version -->
+	<key>MinimumOSVersion</key>
+	<string>17.0</string>
+
+	<!-- App supports portrait orientation -->
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+	</array>
+
+	<!-- Location usage description - required for accessing user location -->
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>We need your location to show the weather.</string>
+
+	<!-- Optional: Allow HTTP requests if needed -->
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoads</key>
+		<true/>
+	</dict>
+
+	<!-- Weather API key from environment or build settings -->
+	<key>WEATHER_API_KEY</key>
+	<string>$(WEATHER_API_KEY)</string>
+
+	<!-- Weather base URL from environment or build settings -->
+	<key>WEATHER_BASE_URL</key>
+	<string>$(WEATHER_BASE_URL)</string>
 </dict>
 </plist>

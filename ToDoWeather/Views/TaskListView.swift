@@ -686,7 +686,7 @@ struct TaskListView: View {
                 }) {
                     HStack {
                         Image(systemName: category.icon)
-                            .foregroundColor(Color(category.color))
+                            .foregroundColor(categoryColor(for: category))
                         Text(category.rawValue)
                         if selectedCategory == category {
                             Spacer()
@@ -698,7 +698,7 @@ struct TaskListView: View {
         } label: {
             HStack {
                 Image(systemName: selectedCategory?.icon ?? "tag")
-                    .foregroundColor(selectedCategory != nil ? Color(selectedCategory!.color) : .secondary)
+                    .foregroundColor(selectedCategory != nil ? categoryColor(for: selectedCategory!) : .secondary)
                 Text(selectedCategory?.rawValue ?? "All Categories")
                     .font(.caption)
                 Image(systemName: "chevron.down")
@@ -1056,6 +1056,21 @@ struct TaskListView: View {
     private func resetPagination() {
         currentPage = 0
         isLoadingMore = false
+    }
+    
+    private func categoryColor(for category: TaskCategory) -> Color {
+        switch category.color {
+        case "blue": return .blue
+        case "orange": return .orange
+        case "green": return .green
+        case "red": return .red
+        case "yellow": return .yellow
+        case "brown": return .brown
+        case "purple": return .purple
+        case "indigo": return .indigo
+        case "gray": return .gray
+        default: return .blue
+        }
     }
 }
 

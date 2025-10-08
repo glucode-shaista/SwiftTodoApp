@@ -173,9 +173,10 @@ struct TaskRow: View {
     // MARK: - Task Content
     
     private var taskContent: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 8) {
             titleRow
             detailsText
+            quickLinksMenu
             categoryAndDueDateRow
             createdDateText
         }
@@ -211,6 +212,193 @@ struct TaskRow: View {
                 .strikethrough(task.isCompleted)
                 .lineLimit(2)
                 .accessibilityLabel("Task details: \(details)")
+        }
+    }
+    
+    // MARK: - Quick Links Menu
+    
+    @ViewBuilder
+    private var quickLinksMenu: some View {
+        let links = task.category.quickLinks
+        if !links.isEmpty && !task.isCompleted {
+            HStack {
+                Menu {
+                    // Create nested menus based on category
+                    switch task.category {
+                    case .shopping:
+                        Menu("Shopping & Retail") {
+                            ForEach(links.prefix(11)) { link in
+                                if let url = URL(string: link.url) {
+                                    Link(destination: url) {
+                                        Label(link.title, systemImage: link.systemImage)
+                                    }
+                                }
+                            }
+                        }
+                        Menu("Pet Supplies") {
+                            ForEach(links.dropFirst(11)) { link in
+                                if let url = URL(string: link.url) {
+                                    Link(destination: url) {
+                                        Label(link.title, systemImage: link.systemImage)
+                                    }
+                                }
+                            }
+                        }
+                    case .work:
+                        Menu("Professional Tools") {
+                            ForEach(links.prefix(4)) { link in
+                                if let url = URL(string: link.url) {
+                                    Link(destination: url) {
+                                        Label(link.title, systemImage: link.systemImage)
+                                    }
+                                }
+                            }
+                        }
+                    case .travel:
+                        Menu("Travel & Booking") {
+                            ForEach(links.prefix(9)) { link in
+                                if let url = URL(string: link.url) {
+                                    Link(destination: url) {
+                                        Label(link.title, systemImage: link.systemImage)
+                                    }
+                                }
+                            }
+                        }
+                        Menu("Flights") {
+                            ForEach(links.dropFirst(9)) { link in
+                                if let url = URL(string: link.url) {
+                                    Link(destination: url) {
+                                        Label(link.title, systemImage: link.systemImage)
+                                    }
+                                }
+                            }
+                        }
+                    case .health:
+                        Menu("Medical Services") {
+                            ForEach(links.prefix(2)) { link in
+                                if let url = URL(string: link.url) {
+                                    Link(destination: url) {
+                                        Label(link.title, systemImage: link.systemImage)
+                                    }
+                                }
+                            }
+                        }
+                        Menu("Fitness & Gyms") {
+                            ForEach(links.dropFirst(2)) { link in
+                                if let url = URL(string: link.url) {
+                                    Link(destination: url) {
+                                        Label(link.title, systemImage: link.systemImage)
+                                    }
+                                }
+                            }
+                        }
+                    case .finance:
+                        Menu("Major Banks") {
+                            ForEach(links.prefix(11)) { link in
+                                if let url = URL(string: link.url) {
+                                    Link(destination: url) {
+                                        Label(link.title, systemImage: link.systemImage)
+                                    }
+                                }
+                            }
+                        }
+                        Menu("Financial Advisors") {
+                            ForEach(links.dropFirst(11)) { link in
+                                if let url = URL(string: link.url) {
+                                    Link(destination: url) {
+                                        Label(link.title, systemImage: link.systemImage)
+                                    }
+                                }
+                            }
+                        }
+                    case .education:
+                        Menu("Pre-primary - Secondary") {
+                            ForEach(links.prefix(3)) { link in
+                                if let url = URL(string: link.url) {
+                                    Link(destination: url) {
+                                        Label(link.title, systemImage: link.systemImage)
+                                    }
+                                }
+                            }
+                        }
+                        Menu("Tertiary") {
+                            ForEach(links.dropFirst(3)) { link in
+                                if let url = URL(string: link.url) {
+                                    Link(destination: url) {
+                                        Label(link.title, systemImage: link.systemImage)
+                                    }
+                                }
+                            }
+                        }    
+                    case .home:
+                        Menu("Home & Services") {
+                            ForEach(links.prefix(9)) { link in
+                                if let url = URL(string: link.url) {
+                                    Link(destination: url) {
+                                        Label(link.title, systemImage: link.systemImage)
+                                    }
+                                }
+                            }
+                        }
+                    case .personal:
+                        Menu("Beauty & Wellness") {
+                            ForEach(links.prefix(2)) { link in
+                                if let url = URL(string: link.url) {
+                                    Link(destination: url) {
+                                        Label(link.title, systemImage: link.systemImage)
+                                    }
+                                }
+                            }
+                        }
+                        Menu("Pet Services") {
+                            ForEach(links.dropFirst(2).prefix(4)) { link in
+                                if let url = URL(string: link.url) {
+                                    Link(destination: url) {
+                                        Label(link.title, systemImage: link.systemImage)
+                                    }
+                                }
+                            }
+                        }
+                        Menu("Entertainment") {
+                            ForEach(links.dropFirst(6)) { link in
+                                if let url = URL(string: link.url) {
+                                    Link(destination: url) {
+                                        Label(link.title, systemImage: link.systemImage)
+                                    }
+                                }
+                            }
+                        }
+                    default:
+                        // For categories without sub-headings, show all links
+                        ForEach(links) { link in
+                            if let url = URL(string: link.url) {
+                                Link(destination: url) {
+                                    Label(link.title, systemImage: link.systemImage)
+                                }
+                            }
+                        }
+                    }
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "link")
+                            .font(.caption)
+                        Text("Quick links")
+                            .font(.caption)
+                            .fontWeight(.medium)
+                        Image(systemName: "chevron.down")
+                            .font(.caption2)
+                    }
+                    .foregroundColor(.blue)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(
+                        Capsule()
+                            .fill(Color.blue.opacity(0.1))
+                    )
+                }
+                Spacer()
+            }
+            .padding(.top, 4)
         }
     }
     

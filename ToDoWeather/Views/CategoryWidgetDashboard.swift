@@ -195,25 +195,41 @@ struct CategoryWidgetCard: View {
         }
     }
     
+    private var categoryColor: Color {
+        switch category.color {
+        case "blue": return .blue
+        case "orange": return .orange
+        case "green": return .green
+        case "red": return .red
+        case "yellow": return .yellow
+        case "brown": return .brown
+        case "purple": return .purple
+        case "indigo": return .indigo
+        case "gray": return .gray
+        default: return .blue
+        }
+    }
+    
     var body: some View {
         Button(action: onTap) {
             VStack(alignment: .leading, spacing: 8) {
-                // Category Header
-                HStack {
+                // Category Header with Icon and Name
+                HStack(spacing: 8) {
+                    Spacer()
+                    
                     Image(systemName: category.icon)
-                        .font(.title2)
-                        .foregroundColor(Color(category.color))
+                        .font(.title3)
+                        .foregroundColor(categoryColor)
+                        .frame(width: 24, height: 24)
+                    
+                    Text(category.rawValue)
+                        .font(.subheadline)
+                        .fontWeight(.medium)
+                        .foregroundColor(.primary)
+                        .lineLimit(1)
                     
                     Spacer()
                 }
-                
-                // Category Name
-                Text(category.rawValue)
-                    .font(.subheadline)
-                    .fontWeight(.medium)
-                    .foregroundColor(.primary)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity)
                 
                 // Task Counts
                 VStack(spacing: 4) {
