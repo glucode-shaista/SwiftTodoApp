@@ -20,12 +20,12 @@ struct CategoryWidgetDashboard: View {
                 // Header with Add Button
                 HStack {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("Category Overview")
+                        Text(String(localized: "category_overview"))
                             .font(.title2)
                             .fontWeight(.bold)
                             .foregroundColor(.primary)
                         
-                        Text("Organize your tasks by category")
+                        Text(String(localized: "organize_tasks_by_category"))
                             .font(.subheadline)
                             .foregroundColor(.secondary)
                     }
@@ -33,7 +33,7 @@ struct CategoryWidgetDashboard: View {
                     Spacer()
                     
                     HStack(spacing: 12) {
-                        Text("\(tasks.filter { !$0.isCompleted }.count) pending")
+                        Text("\(tasks.filter { !$0.isCompleted }.count) \(String(localized: "pending"))")
                             .font(.caption)
                             .fontWeight(.medium)
                             .foregroundColor(.white)
@@ -122,12 +122,12 @@ struct AllTasksWidgetCard: View {
                         .cornerRadius(10)
                     
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("All Tasks")
+                        Text(String(localized: "all_tasks"))
                             .font(.headline)
                             .fontWeight(.semibold)
                             .foregroundColor(.primary)
                         
-                        Text("View all your tasks")
+                        Text(String(localized: "view_all_tasks"))
                             .font(.caption)
                             .foregroundColor(.secondary)
                     }
@@ -141,7 +141,7 @@ struct AllTasksWidgetCard: View {
                         .font(.title2)
                         .fontWeight(.bold)
                         .foregroundColor(.primary)
-                    Text("pending tasks")
+                    Text(String(localized: "pending_tasks"))
                         .font(.caption)
                         .foregroundColor(.secondary)
                 }
@@ -222,7 +222,7 @@ struct CategoryWidgetCard: View {
                         .foregroundColor(categoryColor)
                         .frame(width: 24, height: 24)
                     
-                    Text(category.rawValue)
+                    Text(category.localizedName)
                         .font(.subheadline)
                         .fontWeight(.medium)
                         .foregroundColor(.primary)
@@ -238,7 +238,7 @@ struct CategoryWidgetCard: View {
                             .font(.title2)
                             .fontWeight(.bold)
                             .foregroundColor(.primary)
-                        Text("pending")
+                        Text(String(localized: "pending"))
                             .font(.caption)
                             .foregroundColor(.secondary)
                     }
@@ -249,7 +249,7 @@ struct CategoryWidgetCard: View {
                                 .font(.subheadline)
                                 .fontWeight(.medium)
                                 .foregroundColor(.secondary)
-                            Text("completed")
+                            Text(String(localized: "completed"))
                                 .font(.caption)
                                 .foregroundColor(.secondary)
                         }
@@ -260,7 +260,7 @@ struct CategoryWidgetCard: View {
                             Image(systemName: "exclamationmark.triangle.fill")
                                 .font(.caption)
                                 .foregroundColor(.red)
-                            Text("\(overdueTasks.count) overdue")
+                            Text("\(overdueTasks.count) \(String(localized: "overdue"))")
                                 .font(.caption)
                                 .foregroundColor(.red)
                                 .fontWeight(.medium)
@@ -295,8 +295,8 @@ struct CategoryWidgetCard: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(category.rawValue) category: \(pendingTasks.count) pending, \(completedTasks.count) completed")
-        .accessibilityHint("Tap to filter tasks by \(category.rawValue) category")
+        .accessibilityLabel("\(category.localizedName) category: \(pendingTasks.count) pending, \(completedTasks.count) completed")
+        .accessibilityHint("Tap to filter tasks by \(category.localizedName) category")
     }
 }
 
@@ -325,28 +325,28 @@ struct QuickStatsView: View {
         HStack(spacing: 16) {
             StatItem(
                 icon: "clock",
-                title: "Today",
+                title: String(localized: "today"),
                 value: "\(todayTasks.count)",
                 color: .orange
             )
             
             StatItem(
                 icon: "exclamationmark.triangle",
-                title: "Overdue",
+                title: String(localized: "overdue"),
                 value: "\(overdueTasks.count)",
                 color: .red
             )
             
             StatItem(
                 icon: "calendar",
-                title: "This Week",
+                title: String(localized: "this_week"),
                 value: "\(tasksThisWeek.count)",
                 color: .blue
             )
             
             StatItem(
                 icon: "checkmark.circle",
-                title: "Completed",
+                title: String(localized: "completed"),
                 value: "\(tasks.filter { $0.isCompleted }.count)",
                 color: .green
             )

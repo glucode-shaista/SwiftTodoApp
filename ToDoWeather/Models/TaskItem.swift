@@ -61,6 +61,29 @@ enum TaskCategory: String, CaseIterable, Codable {
     case education = "Education"
     case other = "Other"
     
+    var localizedName: String {
+        switch self {
+        case .personal:
+            return String(localized: "personal")
+        case .work:
+            return String(localized: "work")
+        case .shopping:
+            return String(localized: "shopping")
+        case .health:
+            return String(localized: "health")
+        case .finance:
+            return String(localized: "finance")
+        case .home:
+            return String(localized: "home")
+        case .travel:
+            return String(localized: "travel")
+        case .education:
+            return String(localized: "education")
+        case .other:
+            return String(localized: "other")
+        }
+    }
+    
     var icon: String {
         switch self {
         case .personal:

@@ -124,11 +124,11 @@ struct AddTaskView: View {
     
     private var headerView: some View {
         VStack(spacing: 8) {
-            Text("Add New Task")
+            Text(String(localized: "add_task_title"))
                 .font(.system(size: 32, weight: .bold, design: .rounded))
                 .foregroundColor(.primary)
             
-            Text("Create a new task to stay organized")
+            Text(String(localized: "task_info_header"))
                 .font(.system(size: 16, weight: .medium, design: .rounded))
                 .foregroundColor(.secondary)
         }
@@ -155,11 +155,11 @@ struct AddTaskView: View {
     
     private var titleSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Task Title")
+            Text(String(localized: "task_title_label"))
                 .font(.headline)
                 .foregroundColor(.primary)
             
-            TextField("Enter task title...", text: $title)
+            TextField(String(localized: "enter_task_title_placeholder"), text: $title)
                 .font(.system(size: 16, weight: .medium, design: .rounded))
                 .padding(16)
                 .background(
@@ -205,11 +205,11 @@ struct AddTaskView: View {
     
     private var detailsSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Details (Optional)")
+            Text(String(localized: "details_optional_label"))
                 .font(.headline)
                 .foregroundColor(.primary)
             
-            TextField("Add details...", text: $details, axis: .vertical)
+            TextField(String(localized: "add_details_placeholder"), text: $details, axis: .vertical)
                 .font(.system(size: 16, weight: .medium, design: .rounded))
                 .lineLimit(3...6)
                 .padding(16)
@@ -225,7 +225,7 @@ struct AddTaskView: View {
             
             HStack {
                 Spacer()
-                Text("\(details.count)/\(AppConstants.Validation.maxTaskDetailsLength)")
+                Text("\(details.count)/\(AppConstants.Validation.maxTaskDetailsLength) \(String(localized: "characters_count"))")
                     .font(.caption)
                     .foregroundColor(details.count > AppConstants.Validation.maxTaskDetailsLength ? .red : .secondary)
             }
@@ -281,7 +281,7 @@ struct AddTaskView: View {
     
     private var categorySection: some View {
         HStack {
-            Text("Category")
+            Text(String(localized: "task_filter_label"))
                 .font(.subheadline)
                 .fontWeight(.medium)
                 .foregroundColor(.primary)
@@ -293,7 +293,7 @@ struct AddTaskView: View {
                     HStack {
                         Image(systemName: categoryOption.icon)
                             .foregroundColor(Color(categoryOption.color))
-                        Text(categoryOption.rawValue.capitalized)
+                        Text(categoryOption.localizedName)
                     }
                     .tag(categoryOption)
                 }
@@ -315,7 +315,7 @@ struct AddTaskView: View {
     
     private var dueDateSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Toggle("Set Due Date", isOn: $hasDueDate)
+            Toggle(String(localized: "set_due_date"), isOn: $hasDueDate)
                 .font(.headline)
                 .foregroundColor(.primary)
                 .onChange(of: hasDueDate) { _, newValue in
@@ -325,7 +325,7 @@ struct AddTaskView: View {
                 }
             
             if hasDueDate {
-                DatePicker("Due Date", selection: $dueDate, in: Date()..., displayedComponents: [.date, .hourAndMinute])
+                DatePicker(String(localized: "due_date"), selection: $dueDate, in: Date()..., displayedComponents: [.date, .hourAndMinute])
                     .datePickerStyle(.compact)
                     .padding(16)
                     .background(
@@ -358,7 +358,7 @@ struct AddTaskView: View {
                         .scaleEffect(isSaving ? 0.8 : 1.0)
                 }
                 
-                Text(isSaving ? "Creating Task..." : "Create Task")
+                Text(isSaving ? String(localized: "creating_task") : String(localized: "create_task"))
                     .font(.system(size: 18, weight: .semibold, design: .rounded))
             }
             .foregroundColor(.white)

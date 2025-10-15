@@ -31,20 +31,20 @@ struct MainTabView: View {
             TaskListView()
                 .tabItem {
                     Image(systemName: "checkmark.square")
-                    Text("Tasks")
+                    Text(String(localized: "tasks"))
                 }
             
             WeatherView()
                 .environmentObject(locationManager)
                 .tabItem {
                     Image(systemName: "cloud.sun")
-                    Text("Weather")
+                    Text(String(localized: "weather"))
                 }
             
              SettingsView()
                  .tabItem {
                      Image(systemName: "gear")
-                     Text("Settings")
+                     Text(String(localized: "settings"))
                  }
         }
     }

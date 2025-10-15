@@ -18,7 +18,7 @@ struct SettingsView: View {
                     HStack {
                         Image(systemName: "info.circle")
                             .foregroundColor(.blue)
-                        Text("Version")
+                        Text(String(localized: "version"))
                         Spacer()
                         Text("1.0.0")
                             .foregroundColor(.secondary)
@@ -27,7 +27,7 @@ struct SettingsView: View {
                     HStack {
                         Image(systemName: "person.circle")
                             .foregroundColor(.green)
-                        Text("Developer")
+                        Text(String(localized: "developer"))
                         Spacer()
                         Text("Shaista Naran Kara")
                             .foregroundColor(.secondary)
@@ -39,9 +39,9 @@ struct SettingsView: View {
                         Image(systemName: "checkmark.square")
                             .foregroundColor(.blue)
                         VStack(alignment: .leading) {
-                            Text("Task Management")
+                            Text(String(localized: "task_management"))
                                 .font(.headline)
-                            Text("Organize and track your tasks")
+                            Text(String(localized: "organize_track_tasks"))
                                 .font(.caption)
                                 .foregroundColor(.secondary)
                         }
@@ -51,9 +51,9 @@ struct SettingsView: View {
                         Image(systemName: "cloud.sun")
                             .foregroundColor(.orange)
                         VStack(alignment: .leading) {
-                            Text("Weather Integration")
+                            Text(String(localized: "weather_integration"))
                                 .font(.headline)
-                            Text("Weather-aware task suggestions")
+                            Text(String(localized: "weather_aware_suggestions"))
                                 .font(.caption)
                                 .foregroundColor(.secondary)
                         }
@@ -69,14 +69,14 @@ struct SettingsView: View {
                         HStack {
                             Image(systemName: "play.circle")
                                 .foregroundColor(.blue)
-                            Text("Show Onboarding")
+                            Text(String(localized: "show_onboarding"))
                                 .foregroundColor(.blue)
                         }
                     }
                 }
                 
             }
-            .navigationTitle("Settings")
+            .navigationTitle(String(localized: "settings"))
         }
     }
 }

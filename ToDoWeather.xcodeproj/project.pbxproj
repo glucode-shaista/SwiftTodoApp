@@ -29,9 +29,22 @@
 		92E94DA12E5C492900E51495 /* ToDoWeatherUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ToDoWeatherUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet section */
+		927665322E9FAB7B006C212F /* Exceptions for "ToDoWeather" folder in "Compile Sources" phase from "ToDoWeather" target */ = {
+			isa = PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet;
+			buildPhase = 92E94D862E5C492400E51495 /* Sources */;
+			membershipExceptions = (
+				Resources/Localizable.xcstrings,
+			);
+		};
+/* End PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		92E94D8C2E5C492400E51495 /* ToDoWeather */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				927665322E9FAB7B006C212F /* Exceptions for "ToDoWeather" folder in "Compile Sources" phase from "ToDoWeather" target */,
+			);
 			path = ToDoWeather;
 			sourceTree = "<group>";
 		};
@@ -191,6 +204,8 @@
 			knownRegions = (
 				en,
 				Base,
+				gu,
+				es,
 			);
 			mainGroup = 92E94D812E5C492400E51495;
 			minimizedProjectReferenceProxies = 1;
@@ -322,6 +337,7 @@
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				WEATHER_API_KEY = "$(WEATHER_API_KEY)";
 				WEATHER_BASE_URL = "$(WEATHER_BASE_URL)";
@@ -382,6 +398,7 @@
 				MTL_FAST_MATH = YES;
 				SDKROOT = iphoneos;
 				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_EMIT_LOC_STRINGS = YES;
 				VALIDATE_PRODUCT = YES;
 				WEATHER_API_KEY = "$(WEATHER_API_KEY)";
 				WEATHER_BASE_URL = "$(WEATHER_BASE_URL)";

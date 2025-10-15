@@ -120,11 +120,11 @@ struct EditTaskView: View {
     
     private var headerView: some View {
         VStack(spacing: 8) {
-            Text("Edit Task")
+            Text(String(localized: "edit_task_title"))
                 .font(.system(size: 32, weight: .bold, design: .rounded))
                 .foregroundColor(.primary)
             
-            Text("Update your task details")
+            Text(String(localized: "task_info_header"))
                 .font(.system(size: 16, weight: .medium, design: .rounded))
                 .foregroundColor(.secondary)
         }
@@ -152,11 +152,11 @@ struct EditTaskView: View {
     
     private var titleSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Task Title")
+            Text(String(localized: "task_title_label"))
                 .font(.headline)
                 .foregroundColor(.primary)
             
-            TextField("Enter task title...", text: $title)
+            TextField(String(localized: "enter_task_title_placeholder"), text: $title)
                 .font(.system(size: 16, weight: .medium, design: .rounded))
                 .padding(16)
                 .background(
@@ -202,11 +202,11 @@ struct EditTaskView: View {
     
     private var detailsSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Details (Optional)")
+            Text(String(localized: "details_optional_label"))
                 .font(.headline)
                 .foregroundColor(.primary)
             
-            TextField("Add details...", text: $details, axis: .vertical)
+            TextField(String(localized: "add_details_placeholder"), text: $details, axis: .vertical)
                 .font(.system(size: 16, weight: .medium, design: .rounded))
                 .lineLimit(3...6)
                 .padding(16)
@@ -222,7 +222,7 @@ struct EditTaskView: View {
             
             HStack {
                 Spacer()
-                Text("\(details.count)/500 characters")
+                Text("\(details.count)/500 \(String(localized: "characters_count"))")
                     .font(.caption)
                     .foregroundColor(details.count > 500 ? .red : .secondary)
             }
@@ -233,7 +233,7 @@ struct EditTaskView: View {
     
     private var completedToggle: some View {
         HStack {
-            Text("Mark as Completed")
+            Text(String(localized: "completed_label"))
                 .font(.subheadline)
                 .fontWeight(.medium)
                 .foregroundColor(.primary)
@@ -278,7 +278,7 @@ struct EditTaskView: View {
     
     private var categorySection: some View {
         HStack {
-            Text("Category")
+            Text(String(localized: "task_filter_label"))
                 .font(.subheadline)
                 .fontWeight(.medium)
                 .foregroundColor(.primary)
@@ -290,7 +290,7 @@ struct EditTaskView: View {
                     HStack {
                         Image(systemName: categoryOption.icon)
                             .foregroundColor(Color(categoryOption.color))
-                        Text(categoryOption.rawValue.capitalized)
+                        Text(categoryOption.localizedName)
                     }
                     .tag(categoryOption)
                 }
@@ -313,7 +313,7 @@ struct EditTaskView: View {
     private var dueDateSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             if !isCompleted {
-                Toggle("Set Due Date", isOn: $hasDueDate)
+                Toggle(String(localized: "set_due_date"), isOn: $hasDueDate)
                     .font(.headline)
                     .foregroundColor(.primary)
                     .onChange(of: hasDueDate) { _, newValue in
@@ -323,7 +323,7 @@ struct EditTaskView: View {
                     }
                 
                 if hasDueDate {
-                    DatePicker("Due Date", selection: $dueDate, in: Date()..., displayedComponents: [.date, .hourAndMinute])
+                    DatePicker(String(localized: "due_date"), selection: $dueDate, in: Date()..., displayedComponents: [.date, .hourAndMinute])
                         .datePickerStyle(.compact)
                         .padding(16)
                         .background(
@@ -333,7 +333,7 @@ struct EditTaskView: View {
                 }
             } else {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Due Date")
+                    Text(String(localized: "due_date"))
                         .font(.headline)
                         .foregroundColor(.primary)
                     
@@ -343,7 +343,7 @@ struct EditTaskView: View {
                                 .foregroundColor(.orange)
                                 .font(.system(size: 16))
                             VStack(alignment: .leading) {
-                                Text("Original Due Date")
+                                Text(String(localized: "original_due_date"))
                                     .font(.caption)
                                     .foregroundColor(.secondary)
                                 Text(formatDueDateForDisplay(currentDueDate))
@@ -362,7 +362,7 @@ struct EditTaskView: View {
                             Image(systemName: "calendar.badge.minus")
                                 .foregroundColor(.secondary)
                                 .font(.system(size: 16))
-                            Text("No due date was set")
+                            Text(String(localized: "no_due_date_set"))
                                 .font(.subheadline)
                                 .foregroundColor(.secondary)
                             Spacer()
@@ -374,7 +374,7 @@ struct EditTaskView: View {
                         )
                     }
                     
-                    Text("To modify due date, mark task as incomplete first")
+                    Text(String(localized: "modify_due_date_message"))
                         .font(.caption)
                         .foregroundColor(.secondary)
                         .italic()
@@ -405,7 +405,7 @@ struct EditTaskView: View {
                         .scaleEffect(isSaving ? 0.8 : 1.0)
                 }
                 
-                Text(isSaving ? "Saving Changes..." : "Save Changes")
+                Text(isSaving ? String(localized: "saving_changes") : String(localized: "save_changes_button"))
                     .font(.system(size: 18, weight: .semibold, design: .rounded))
             }
             .foregroundColor(.white)

@@ -371,7 +371,7 @@ struct PulsingCircle: View {
         }
         
         GlassCard {
-            Text("Glass Card Example")
+            Text(String(localized: "glass_card_example"))
                 .font(.headline)
         }
     }

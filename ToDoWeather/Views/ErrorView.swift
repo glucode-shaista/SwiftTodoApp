@@ -50,14 +50,14 @@ struct ErrorView: View {
             HStack(spacing: 12) {
                 // For location errors, show "Open Settings" instead of "Dismiss"
                 if shouldShowSettingsButton {
-                    Button("Open Settings") {
+                    Button(String(localized: "open_settings_button")) {
                         openSettings()
                     }
                     .buttonStyle(.borderedProminent)
                     .accessibilityLabel("Open Settings")
                     .accessibilityHint("Opens the Settings app to enable location access")
                 } else if let onDismiss = onDismiss {
-                    Button("Dismiss", action: onDismiss)
+                    Button(String(localized: "dismiss_button"), action: onDismiss)
                         .buttonStyle(.bordered)
                         .accessibilityLabel("Dismiss error")
                         .accessibilityHint("Close this error message")
@@ -77,7 +77,7 @@ struct ErrorView: View {
                             ProgressView()
                                 .scaleEffect(0.8)
                         }
-                        Text(isRetrying ? AppConstants.Text.retryingOperation : "Try Again")
+                        Text(isRetrying ? String(localized: "retrying_operation") : String(localized: "try_again"))
                     }
                 }
                 .buttonStyle(.borderedProminent)

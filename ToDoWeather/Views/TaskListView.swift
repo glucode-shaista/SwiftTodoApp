@@ -491,7 +491,7 @@ struct TaskListView: View {
     
     private var dashboardHeader: some View {
         HStack {
-            Text("Task Dashboard")
+            Text(String(localized: "task_dashboard"))
                 .font(.largeTitle)
                 .fontWeight(.bold)
             
@@ -537,7 +537,7 @@ struct TaskListView: View {
             // Title and Add Task Button Row
             HStack {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("My Tasks")
+                    Text(String(localized: "my_tasks"))
                         .font(.system(size: 32, weight: .bold, design: .rounded))
                         .foregroundColor(.primary)
                     
@@ -568,7 +568,7 @@ struct TaskListView: View {
                     HStack(spacing: 10) {
                         Image(systemName: "plus")
                             .font(.system(size: 16, weight: .semibold))
-                        Text("Add Task")
+                        Text(String(localized: "add_task"))
                             .font(.system(size: 16, weight: .semibold, design: .rounded))
                     }
                     .foregroundColor(.white)
@@ -594,8 +594,8 @@ struct TaskListView: View {
             // Segmented Control and Widget Button Row
             HStack {
                 Picker("Tasks", selection: $selectedTab) {
-                    Text("To Do").tag(TaskFilter.todo)
-                    Text("Completed").tag(TaskFilter.completed)
+                    Text(String(localized: "to_do")).tag(TaskFilter.todo)
+                    Text(String(localized: "completed")).tag(TaskFilter.completed)
                 }
                 .pickerStyle(.segmented)
                 .accessibilityLabel("Task filter")
@@ -626,7 +626,7 @@ struct TaskListView: View {
                     .foregroundColor(.secondary)
                     .font(.system(size: 16, weight: .medium))
                 
-                TextField("Search tasks...", text: $searchText)
+                TextField(String(localized: "search_tasks"), text: $searchText)
                     .textFieldStyle(.plain)
                     .font(.system(size: 16, weight: .medium, design: .rounded))
                     .onChange(of: searchText) { _, _ in
@@ -675,7 +675,7 @@ struct TaskListView: View {
     
     private var categoryFilter: some View {
         Menu {
-            Button("All Categories") {
+            Button(String(localized: "all_categories")) {
                 selectedCategory = nil
                 resetPagination()
             }
@@ -687,7 +687,7 @@ struct TaskListView: View {
                     HStack {
                         Image(systemName: category.icon)
                             .foregroundColor(categoryColor(for: category))
-                        Text(category.rawValue)
+                        Text(category.localizedName)
                         if selectedCategory == category {
                             Spacer()
                             Image(systemName: "checkmark")
@@ -699,7 +699,7 @@ struct TaskListView: View {
             HStack {
                 Image(systemName: selectedCategory?.icon ?? "tag")
                     .foregroundColor(selectedCategory != nil ? categoryColor(for: selectedCategory!) : .secondary)
-                Text(selectedCategory?.rawValue ?? "All Categories")
+                Text(selectedCategory?.localizedName ?? String(localized: "all_categories"))
                     .font(.caption)
                 Image(systemName: "chevron.down")
                     .font(.caption2)
@@ -719,7 +719,7 @@ struct TaskListView: View {
                 Button(action: { sortBy = option }) {
                     HStack {
                         Image(systemName: option.icon)
-                        Text(option.rawValue)
+                        Text(option.localizedName)
                         if sortBy == option {
                             Spacer()
                             Image(systemName: "checkmark")
@@ -730,7 +730,7 @@ struct TaskListView: View {
         } label: {
             HStack {
                 Image(systemName: sortBy.icon)
-                Text("Sort")
+                Text(String(localized: "sort"))
                     .font(.caption)
                 Image(systemName: "chevron.down")
                     .font(.caption2)
@@ -851,7 +851,7 @@ struct TaskListView: View {
                                 Spacer()
                                 ProgressView()
                                     .scaleEffect(0.8)
-                                Text("Loading more tasks...")
+                                Text(String(localized: "loading_more_tasks"))
                                     .font(.caption)
                                     .foregroundColor(.secondary)
                                 Spacer()
@@ -862,7 +862,7 @@ struct TaskListView: View {
                         
                         // End of list indicator
                         if hasMoreTasks {
-                            Button("Load More Tasks") {
+                            Button(String(localized: "load_more_tasks")) {
                                 loadMoreTasks()
                             }
                             .font(.caption)
@@ -963,17 +963,17 @@ struct TaskListView: View {
                     .multilineTextAlignment(.center)
                 
                 if selectedCategory != nil {
-                    Text("Try selecting a different category or clear the filter")
+                    Text(String(localized: "try_different_category"))
                         .font(.system(size: 16, weight: .medium, design: .rounded))
                         .foregroundColor(.secondary)
                         .multilineTextAlignment(.center)
                 } else if selectedTab == .todo {
-                    Text("Tap the + button above to create your first task")
+                    Text(String(localized: "create_first_task"))
                         .font(.system(size: 16, weight: .medium, design: .rounded))
                         .foregroundColor(.secondary)
                         .multilineTextAlignment(.center)
                 } else {
-                    Text("Complete some tasks to see them here")
+                    Text(String(localized: "complete_tasks_to_see"))
                         .font(.system(size: 16, weight: .medium, design: .rounded))
                         .foregroundColor(.secondary)
                         .multilineTextAlignment(.center)
@@ -993,7 +993,7 @@ struct TaskListView: View {
     
     private var emptyStateMessage: String {
         if selectedCategory != nil {
-            return "No \(selectedTab == .todo ? "pending" : "completed") tasks in \(selectedCategory!.rawValue)"
+            return "No \(selectedTab == .todo ? String(localized: "pending") : String(localized: "completed")) tasks in \(selectedCategory!.localizedName)"
         } else {
             return selectedTab == .todo ? "No pending tasks" : "No completed tasks yet"
         }
@@ -1086,6 +1086,19 @@ enum TaskSortOption: String, CaseIterable {
     case created = "Created"
     case category = "Category"
     case title = "Title"
+    
+    var localizedName: String {
+        switch self {
+        case .dueDate:
+            return String(localized: "due_date_sort")
+        case .created:
+            return String(localized: "created_sort")
+        case .category:
+            return String(localized: "category_sort")
+        case .title:
+            return String(localized: "title_sort")
+        }
+    }
     
     var icon: String {
         switch self {

@@ -21,78 +21,78 @@ struct WeatherTaskSuggestions {
         // Temperature-based suggestions
         if temperature > 25 {
             suggestions.append(TaskSuggestion(
-                title: "Stay Hydrated",
-                description: "Perfect weather for outdoor activities! Don't forget to drink plenty of water.",
+                title: String(localized: "stay_hydrated"),
+                description: String(localized: "stay_hydrated_description"),
                 category: .health,
                 priority: .high,
-                weatherReason: "Hot weather detected"
+                weatherReason: String(localized: "hot_weather_detected")
             ))
             
             if isSunny {
                 suggestions.append(TaskSuggestion(
-                    title: "Apply Sunscreen",
-                    description: "Sunny day ahead! Remember to apply sunscreen before going outside.",
+                    title: String(localized: "apply_sunscreen"),
+                    description: String(localized: "apply_sunscreen_description"),
                     category: .health,
                     priority: .high,
-                    weatherReason: "Sunny weather detected"
+                    weatherReason: String(localized: "sunny_weather_detected")
                 ))
             }
         } else if temperature < 5 {
             suggestions.append(TaskSuggestion(
-                title: "Dress Warmly",
-                description: "Cold weather ahead! Make sure to wear warm clothing.",
+                title: String(localized: "dress_warmly"),
+                description: String(localized: "dress_warmly_description"),
                 category: .personal,
                 priority: .medium,
-                weatherReason: "Cold weather detected"
+                weatherReason: String(localized: "cold_weather_detected")
             ))
         }
         
         // Rain-based suggestions
         if isRaining {
             suggestions.append(TaskSuggestion(
-                title: "Grab an Umbrella",
-                description: "Rain is expected! Don't forget your umbrella or raincoat.",
+                title: String(localized: "grab_umbrella"),
+                description: String(localized: "grab_umbrella_description"),
                 category: .personal,
                 priority: .high,
-                weatherReason: "Rainy weather detected"
+                weatherReason: String(localized: "rainy_weather_detected")
             ))
             
             suggestions.append(TaskSuggestion(
-                title: "Indoor Activities",
-                description: "Perfect day for indoor tasks like reading, organizing, or catching up on work.",
+                title: String(localized: "indoor_activities"),
+                description: String(localized: "indoor_activities_description"),
                 category: .work,
                 priority: .medium,
-                weatherReason: "Rainy weather - great for indoor focus"
+                weatherReason: String(localized: "rainy_weather_indoor_focus")
             ))
         }
         
         // Snow-based suggestions
         if isSnowing {
             suggestions.append(TaskSuggestion(
-                title: "Check Road Conditions",
-                description: "Snow is falling! Check road conditions before driving anywhere.",
+                title: String(localized: "check_road_conditions"),
+                description: String(localized: "check_road_conditions_description"),
                 category: .personal,
                 priority: .high,
-                weatherReason: "Snowy weather detected"
+                weatherReason: String(localized: "snowy_weather_detected")
             ))
             
             suggestions.append(TaskSuggestion(
-                title: "Winter Safety",
-                description: "Bundle up and be careful on icy surfaces!",
+                title: String(localized: "winter_safety"),
+                description: String(localized: "winter_safety_description"),
                 category: .health,
                 priority: .high,
-                weatherReason: "Snowy weather - safety first"
+                weatherReason: String(localized: "snowy_weather_safety")
             ))
         }
         
         // Wind-based suggestions
         if weather.current.wind_kph > 30 {
             suggestions.append(TaskSuggestion(
-                title: "Secure Outdoor Items",
-                description: "Strong winds expected! Secure any loose outdoor items.",
+                title: String(localized: "secure_outdoor_items"),
+                description: String(localized: "secure_outdoor_items_description"),
                 category: .personal,
                 priority: .medium,
-                weatherReason: "High winds detected"
+                weatherReason: String(localized: "high_winds_detected")
             ))
         }
         
@@ -176,7 +176,7 @@ struct WeatherSuggestionsView: View {
                     .foregroundColor(.yellow)
                     .font(.title2)
                 
-                Text("Weather Suggestions")
+                Text(String(localized: "weather_suggestions"))
                     .font(.headline)
                     .fontWeight(.semibold)
                     .foregroundColor(.primary)
@@ -196,7 +196,7 @@ struct WeatherSuggestionsView: View {
             }
             
             if suggestions.isEmpty {
-                Text("No weather-specific suggestions at the moment.")
+                Text(String(localized: "no_weather_suggestions"))
                     .font(.subheadline)
                     .foregroundColor(.secondary)
                     .italic()

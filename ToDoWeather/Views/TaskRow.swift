@@ -194,7 +194,7 @@ struct TaskRow: View {
             
             if isDeleting {
                 Spacer()
-                Text(AppConstants.Text.deletingTask)
+                Text(String(localized: "deleting_task"))
                     .font(.caption)
                     .foregroundColor(.secondary)
             }
@@ -382,7 +382,7 @@ struct TaskRow: View {
                     HStack(spacing: 6) {
                         Image(systemName: "link")
                             .font(.caption)
-                        Text("Quick links")
+                        Text(String(localized: "quick_links"))
                             .font(.caption)
                             .fontWeight(.medium)
                         Image(systemName: "chevron.down")
@@ -421,7 +421,7 @@ struct TaskRow: View {
             Image(systemName: task.category.icon)
                 .font(.system(size: 12, weight: .medium))
                 .foregroundColor(categoryColor)
-            Text(task.category.rawValue.capitalized)
+            Text(task.category.localizedName)
                 .font(.system(size: 12, weight: .medium, design: .rounded))
                 .foregroundColor(categoryColor)
         }
@@ -431,7 +431,7 @@ struct TaskRow: View {
             Capsule()
                 .fill(categoryColor.opacity(0.1))
         )
-        .accessibilityLabel("Category: \(task.category.rawValue)")
+        .accessibilityLabel("Category: \(task.category.localizedName)")
     }
     
     // MARK: - Due Date Badge
@@ -457,7 +457,7 @@ struct TaskRow: View {
     // MARK: - Created Date Text
     
     private var createdDateText: some View {
-        Text("Created on \(formatCreatedDateForBottom(task.createdAt))")
+        Text(String(localized: "created_on") + " \(formatCreatedDateForBottom(task.createdAt))")
             .font(.caption2)
             .foregroundColor(.secondary)
             .opacity(0.7)

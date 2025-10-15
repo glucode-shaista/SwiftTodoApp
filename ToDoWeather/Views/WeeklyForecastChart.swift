@@ -13,7 +13,7 @@
 //    
 //    var body: some View {
 //        VStack(alignment: .leading) {
-//            Text("Weekly Forecast")
+//            Text(String(localized: "weekly_forecast"))
 //                .font(.headline)
 //                .padding(.bottom, 8)
 //            
@@ -57,7 +57,7 @@
 //    
 //    var body: some View {
 //        VStack(alignment: .leading) {
-//            Text("Weekly Forecast")
+//            Text(String(localized: "weekly_forecast"))
 //                .font(.headline)
 //                .padding(.bottom, 8)
 //            
@@ -126,7 +126,7 @@ struct WeeklyForecastChart: View {
     
     // MARK: - Header View
     private var headerView: some View {
-        Text("Weekly Forecast")
+        Text(String(localized: "weekly_forecast"))
             .font(.headline)
             .padding(.bottom, 8)
             .accessibilityAddTraits(.isHeader)
@@ -233,7 +233,7 @@ struct WeeklyForecastChart: View {
                 Circle()
                     .fill(Color.red)
                     .frame(width: 8, height: 8)
-                Text("Max Temp")
+                Text(String(localized: "max_temp"))
                     .font(.caption)
             }
             .accessibilityLabel("Maximum temperature")
@@ -242,7 +242,7 @@ struct WeeklyForecastChart: View {
                 Circle()
                     .fill(Color.blue)
                     .frame(width: 8, height: 8)
-                Text("Min Temp")
+                Text(String(localized: "min_temp"))
                     .font(.caption)
             }
             .accessibilityLabel("Minimum temperature")

@@ -118,13 +118,13 @@ struct WeatherView: View {
                 .tint(.blue)
             
             VStack(spacing: 8) {
-                Text("Loading Weather...")
+                Text(String(localized: "loading_weather"))
                     .font(.headline)
                     .fontWeight(.medium)
                     .foregroundColor(.primary)
                 
                 if locationManager.isRequestingLocation {
-                    Text("Getting your location...")
+                    Text(String(localized: "getting_location"))
                         .font(.caption)
                         .foregroundColor(.secondary)
                 }
@@ -159,12 +159,12 @@ struct WeatherView: View {
                                 .foregroundColor(.green)
                             
                             VStack(alignment: .leading, spacing: 2) {
-                                Text("Task Added!")
+                                Text(String(localized: "task_added"))
                                     .font(.headline)
                                     .fontWeight(.semibold)
                                     .foregroundColor(.primary)
                                 
-                                Text("'\(addedTaskTitle)' added to your list")
+                                Text(String(localized: "task_added_message", defaultValue: "'\(addedTaskTitle)' added to your list"))
                                     .font(.subheadline)
                                     .foregroundColor(.secondary)
                             }
@@ -265,7 +265,7 @@ struct WeatherView: View {
                         size: 50
                     )
                     
-                    Text("Humidity")
+                    Text(String(localized: "humidity"))
                         .font(.caption)
                         .fontWeight(.medium)
                         .foregroundColor(.secondary)
@@ -280,7 +280,7 @@ struct WeatherView: View {
                         color: .orange
                     )
                     
-                    Text("Feels like")
+                    Text(String(localized: "feels_like"))
                         .font(.caption)
                         .fontWeight(.medium)
                         .foregroundColor(.secondary)
@@ -301,7 +301,7 @@ struct WeatherView: View {
                             .foregroundColor(.primary)
                     }
                     
-                    Text("Wind speed")
+                    Text(String(localized: "wind_speed"))
                         .font(.caption)
                         .fontWeight(.medium)
                         .foregroundColor(.secondary)
@@ -325,7 +325,7 @@ struct WeatherView: View {
                             .foregroundColor(.primary)
                     }
                     
-                    Text("Rain chance")
+                    Text(String(localized: "rain_chance"))
                         .font(.caption)
                         .fontWeight(.medium)
                             .foregroundColor(.secondary)
@@ -345,7 +345,7 @@ struct WeatherView: View {
                             .foregroundColor(.primary)
                     }
                     
-                    Text("Snow chance")
+                    Text(String(localized: "snow_chance"))
                                         .font(.caption)
                             .fontWeight(.medium)
                                         .foregroundColor(.secondary)
@@ -365,7 +365,7 @@ struct WeatherView: View {
                             .foregroundColor(.primary)
                     }
                     
-                    Text("km visibility")
+                    Text(String(localized: "km_visibility"))
                                         .font(.caption)
                         .fontWeight(.medium)
                                         .foregroundColor(.secondary)
@@ -450,7 +450,7 @@ struct WeatherView: View {
     
     private func todayDetailsCard(weather: WeatherResponse) -> some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Today's Details")
+            Text(String(localized: "todays_details"))
                 .font(.headline)
                 .fontWeight(.semibold)
                 .foregroundColor(.primary)
@@ -458,28 +458,28 @@ struct WeatherView: View {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 2), spacing: 16) {
                 DetailItem(
                     icon: "thermometer.low",
-                    title: "Low",
+                    title: String(localized: "low"),
                     value: "\(formatTemperature(weather.forecast.forecastday.first?.day.mintemp_c ?? 0))°C",
                     color: .blue
                 )
                 
                 DetailItem(
                     icon: "thermometer.high",
-                    title: "High",
+                    title: String(localized: "high"),
                     value: "\(formatTemperature(weather.forecast.forecastday.first?.day.maxtemp_c ?? 0))°C",
                     color: .red
                 )
                 
                 DetailItem(
                     icon: "sunrise.fill",
-                    title: "Sunrise",
+                    title: String(localized: "sunrise"),
                     value: weather.forecast.forecastday.first?.astro.sunrise ?? "N/A",
                     color: .orange
                 )
                 
                 DetailItem(
                     icon: "sunset.fill",
-                    title: "Sunset",
+                    title: String(localized: "sunset"),
                     value: weather.forecast.forecastday.first?.astro.sunset ?? "N/A",
                     color: .purple
                 )
@@ -497,7 +497,7 @@ struct WeatherView: View {
     
     private func hourlyForecastCard(weather: WeatherResponse) -> some View {
         VStack(alignment: .leading, spacing: 16) {
-                                Text("Hourly Forecast")
+                                Text(String(localized: "hourly_forecast"))
                                     .font(.headline)
                 .fontWeight(.semibold)
                 .foregroundColor(.primary)
@@ -602,7 +602,7 @@ struct WeatherView: View {
     
     private func dailyForecastCard(weather: WeatherResponse) -> some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("\(weather.forecast.forecastday.count)-Day Forecast")
+            Text("\(weather.forecast.forecastday.count)\(String(localized: "day_forecast"))")
                                 .font(.headline)
                 .fontWeight(.semibold)
                 .foregroundColor(.primary)
@@ -729,7 +729,7 @@ struct WeatherView: View {
     
     private func weeklyForecastChart(weather: WeatherResponse) -> some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Temperature Trend")
+            Text(String(localized: "temperature_trend"))
                 .font(.headline)
                 .fontWeight(.semibold)
                 .foregroundColor(.primary)
@@ -751,7 +751,7 @@ struct WeatherView: View {
             if let lastUpdated = lastUpdated {
                 HStack {
                     Spacer()
-                    Text("Last updated: \(lastUpdated, formatter: relativeFormatter)")
+                    Text("\(String(localized: "last_updated")) \(lastUpdated, formatter: relativeFormatter)")
                                                             .font(.caption)
                         .foregroundColor(.secondary)
                         .accessibilityLabel("Last updated \(lastUpdated, formatter: relativeFormatter)")
@@ -770,16 +770,16 @@ struct WeatherView: View {
                 .font(.largeTitle)
                 .foregroundColor(.red)
             
-            Text("Location Access Required")
+            Text(String(localized: "location_access_required"))
                 .font(.headline)
                 .foregroundColor(.primary)
             
-            Text("Location access is required for weather updates. Please enable location access in Settings.")
+            Text(String(localized: "location_access_required_message"))
                 .font(.subheadline)
                 .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
             
-            Button("Open Settings") {
+            Button(String(localized: "open_settings_button")) {
                 if let settingsUrl = URL(string: UIApplication.openSettingsURLString) {
                     UIApplication.shared.open(settingsUrl)
                 }
@@ -800,11 +800,11 @@ struct WeatherView: View {
                 .scaleEffect(1.2)
                 .tint(.blue)
             
-            Text("Getting your location…")
+            Text(String(localized: "getting_location"))
                 .font(.headline)
                 .foregroundColor(.primary)
             
-            Text("Please allow location access to get weather for your current location.")
+            Text(String(localized: "getting_location_message"))
                 .font(.subheadline)
                 .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
